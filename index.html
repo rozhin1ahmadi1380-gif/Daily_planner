@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>برنامه‌ریز من</title>
+<style>
+:root{--bg:#fff7fb;--card:rgba(255,255,255,.78);--card2:rgba(253,244,255,.85);--line:#f0dcf0;--text:#2d1b4e;--muted:#8a7aa6;--accent:#8b5cf6;--ok:#10b981;--bad:#f43f5e;--warn:#f59e0b;--purple:#a855f7;--pink:#ec4899;--sky:#0ea5e9;--mint:#14b8a6;--sun:#facc15}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Tahoma,Vazirmatn,"Segoe UI",system-ui,sans-serif;background:linear-gradient(135deg,#c4b5fd 0%,#f9a8d4 45%,#93c5fd 100%);background-attachment:fixed;min-height:100vh;color:var(--text);font-size:15px;line-height:1.75;padding-bottom:env(safe-area-inset-bottom);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:var(--text);background:rgba(255,255,255,.85);border:1.5px solid var(--line);border-radius:12px;padding:8px 11px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(168,85,247,.15)}
+textarea{width:100%;min-height:64px;resize:vertical}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--ok);margin:4px 0 0;flex:0 0 auto;cursor:pointer;padding:0;border-radius:6px}
+button{cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--pink));border-color:transparent;color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(168,85,247,.25);transition:transform .12s,box-shadow .12s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(168,85,247,.3)}
+button:active:not(:disabled){transform:scale(.97)}
+button.ghost{background:rgba(255,255,255,.85);color:var(--purple);border:1.5px solid #e9d5ff;box-shadow:none;font-weight:500}
+button.danger{background:rgba(255,255,255,.85)1f2;color:var(--bad);border:1.5px solid #fecdd3;box-shadow:none}
+button.ok{background:linear-gradient(135deg,var(--ok),var(--mint));box-shadow:0 4px 12px rgba(16,185,129,.25)}
+button.sm{padding:4px 11px;font-size:12px;border-radius:10px}
+button.on{background:linear-gradient(135deg,var(--accent),var(--pink));color:#fff}
+button:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none}
+.hidden{display:none !important}
+.top{position:sticky;top:0;z-index:10;background:linear-gradient(90deg,rgba(255,255,255,.7),rgba(245,243,255,.6));backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 16px;box-shadow:0 2px 14px rgba(139,92,246,.06)}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.brand h1{font-size:18px;margin:0;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--pink),var(--warn));-webkit-background-clip:text;background-clip:text;color:transparent}
+.game{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
+.xpbar{height:8px;width:110px;background:#ede9fe;border-radius:9px;overflow:hidden;display:inline-block}
+.xpbar>div{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:9px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+.tabs button{white-space:nowrap;background:rgba(255,255,255,.85);color:var(--text);border:1.5px solid var(--line);box-shadow:none;padding:6px 14px;border-radius:999px;font-weight:600}
+.tabs button:nth-child(1).on{background:linear-gradient(135deg,#8b5cf6,#ec4899);border-color:transparent}
+.tabs button:nth-child(2).on{background:linear-gradient(135deg,#0ea5e9,#14b8a6);border-color:transparent}
+.tabs button:nth-child(3).on{background:linear-gradient(135deg,#f59e0b,#f43f5e);border-color:transparent}
+.tabs button:nth-child(4).on{background:linear-gradient(135deg,#10b981,#84cc16);border-color:transparent}
+.tabs button:nth-child(5).on{background:linear-gradient(135deg,#6366f1,#0ea5e9);border-color:transparent}
+.tabs button.on{color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.two{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:900px){.two{grid-template-columns:1.5fr 1fr;align-items:start}}
+.card{background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.6);border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(76,29,149,.12);border-top:4px solid var(--purple)}
+.two>div>.card:nth-child(2),.card.c-sky{border-top-color:var(--sky)}
+.card.c-mint{border-top-color:var(--mint)}
+.card.c-sun{border-top-color:var(--warn)}
+.card.c-pink{border-top-color:var(--pink)}
+.card h2{font-size:15px;margin:0 0 12px;color:var(--text);font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 130px}
+.muted{color:var(--muted);font-size:12px}
+.sub-h{font-size:12px;color:var(--pink);font-weight:700;margin:14px 0 6px}
+.empty{color:var(--muted);font-size:13px;padding:6px 0}
+.bar{height:10px;background:#ede9fe;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--ok),var(--sky),var(--purple));border-radius:20px;transition:width .4s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:10px}
+.stats div{border-radius:14px;padding:10px 4px;color:#fff;font-weight:600}
+.stats div:nth-child(1){background:linear-gradient(135deg,#10b981,#14b8a6)}
+.stats div:nth-child(2){background:linear-gradient(135deg,#0ea5e9,#6366f1)}
+.stats div:nth-child(3){background:linear-gradient(135deg,#f59e0b,#ec4899)}
+.stats b{display:block;font-size:18px;font-weight:800}
+.stats span{font-size:11px;opacity:.9}
+.task{display:flex;gap:10px;align-items:flex-start;padding:10px 10px;border-radius:12px;margin-bottom:6px;background:var(--card2);border-right:5px solid var(--purple)}
+.task.p1{border-right-color:var(--bad);background:rgba(255,255,255,.85)1f2}
+.task.p2{border-right-color:var(--warn);background:rgba(255,255,255,.85)beb}
+.task.p3{border-right-color:var(--sky);background:#f0f9ff}
+.task.done{opacity:.5}.task.done>.info>.ttl{text-decoration:line-through}
+.task .info{flex:1;min-width:0}
+.ttl{font-weight:600;word-break:break-word}
+.meta{font-size:12px;color:var(--muted)}
+.time{display:inline-block;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:8px;padding:0 7px;margin-left:6px;color:var(--purple);font-size:12px;font-weight:700}
+.time.none{color:var(--muted);font-weight:500}
+.tag{display:inline-block;font-size:11px;padding:0 8px;border-radius:20px;margin-left:4px;background:#ede9fe;color:var(--purple);font-weight:600}
+.tag.bad{background:#ffe4e6;color:var(--bad)}
+.tag.warn{background:#fef3c7;color:#b45309}
+.acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.subs{margin-top:4px}
+.subs label{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--muted);cursor:pointer}
+.subs label.d{text-decoration:line-through;opacity:.55}
+.subs input{width:15px;height:15px;margin-top:5px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:4px;vertical-align:middle}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
+@media(max-width:800px){.week{grid-template-columns:1fr}}
+.wcol{background:rgba(255,255,255,.85);border:1.5px solid var(--line);border-radius:16px;padding:10px;min-height:120px}
+.wcol:nth-child(odd){background:rgba(250,245,255,.85)}
+.wcol.sel{border-color:var(--pink);box-shadow:0 0 0 3px rgba(236,72,153,.12)}
+.wcol.today{border-color:var(--ok)}
+.wcol.today .wh b{color:var(--ok)}
+.wh{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px;cursor:pointer;gap:6px}
+.wi{display:flex;gap:6px;align-items:flex-start;font-size:13px;padding:5px 0;border-bottom:1px dashed #e9d5ff}
+.wi.done{opacity:.45;text-decoration:line-through}
+.wi .lbl{flex:1;min-width:0;word-break:break-word;cursor:pointer}
+.wi .t{color:var(--purple);font-size:11px;white-space:nowrap;font-weight:600}
+.wi input{width:15px;height:15px;margin-top:4px}
+.proj{padding:14px;border-radius:16px;background:rgba(255,255,255,.85);margin-bottom:10px;border:1.5px solid var(--line);border-right:6px solid var(--purple)}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.heat div{aspect-ratio:1;border-radius:8px;font-size:11px;display:flex;align-items:center;justify-content:center;background:#f3f0ff;color:var(--muted);font-weight:600}
+.heat .h1{background:#bbf7d0;color:#14532d}.heat .h2{background:#4ade80;color:#052e16}.heat .h3{background:linear-gradient(135deg,#10b981,#14b8a6);color:#fff}
+.hbar{display:flex;align-items:flex-end;gap:6px;height:140px;margin:8px 0}
+.hbar .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--muted);font-weight:600}
+.hbar .fill{width:100%;border-radius:8px 8px 3px 3px;min-height:3px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{padding:4px 11px;border-radius:999px;border:1.5px solid var(--line);font-size:12px;color:var(--muted);background:rgba(255,255,255,.85);font-weight:600}
+.badge.on{border-color:transparent;color:#fff;background:linear-gradient(135deg,#f59e0b,#ec4899)}
+.timer{font-size:46px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:4px 0;letter-spacing:1px;background:linear-gradient(90deg,var(--purple),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mood button,.energy button{font-size:15px;padding:4px 10px;background:rgba(255,255,255,.85);border:1.5px solid var(--line);color:var(--text);box-shadow:none}
+.mood button.on,.energy button.on{background:#fef3c7;border-color:var(--warn);color:var(--text)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:14px}
+#modal{position:fixed;inset:0;background:rgba(88,28,135,.25);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;z-index:50}
+#modal.open{display:flex}
+#modal .box{background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:22px;padding:20px;width:100%;max-width:520px;margin-top:16px;box-shadow:0 20px 50px rgba(88,28,135,.25);border-top:5px solid var(--pink)}
+#modal label{display:block;font-size:12px;color:var(--purple);font-weight:600;margin:10px 0 4px}
+#modal input,#modal select,#modal textarea{width:100%}
+
+/* ===== glass controls ===== */
+button,input,select,textarea{background:rgba(255,255,255,.28)!important;backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px rgba(76,29,149,.12);color:#2d1b4e!important}
+input::placeholder,textarea::placeholder{color:rgba(45,27,78,.55)}
+button{background:linear-gradient(135deg,rgba(139,92,246,.75),rgba(236,72,153,.7))!important;color:#fff!important;border-color:rgba(255,255,255,.5)!important;text-shadow:0 1px 2px rgba(76,29,149,.25)}
+button.ghost{background:rgba(255,255,255,.3)!important;color:#4c1d95!important;text-shadow:none}
+button.danger{background:rgba(255,228,230,.4)!important;color:#be123c!important;text-shadow:none;border-color:rgba(255,255,255,.6)!important}
+button.ok{background:linear-gradient(135deg,rgba(16,185,129,.75),rgba(20,184,166,.7))!important}
+button.on{background:linear-gradient(135deg,rgba(139,92,246,.8),rgba(236,72,153,.75))!important}
+.tabs button{background:rgba(255,255,255,.3)!important;color:#4c1d95!important;text-shadow:none}
+.tabs button.on{color:#fff!important;text-shadow:0 1px 2px rgba(76,29,149,.3)}
+.tabs button:nth-child(2).on{background:linear-gradient(135deg,rgba(14,165,233,.75),rgba(20,184,166,.7))!important}
+.tabs button:nth-child(3).on{background:linear-gradient(135deg,rgba(245,158,11,.75),rgba(244,63,94,.7))!important}
+.tabs button:nth-child(4).on{background:linear-gradient(135deg,rgba(16,185,129,.75),rgba(132,204,22,.7))!important}
+.tabs button:nth-child(5).on{background:linear-gradient(135deg,rgba(99,102,241,.75),rgba(14,165,233,.7))!important}
+.badge,.tag,.time,.mood button,.energy button{background:rgba(255,255,255,.35)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.6)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.mood button,.energy button{color:#2d1b4e!important;text-shadow:none}
+.mood button.on,.energy button.on{background:rgba(254,243,199,.6)!important;border-color:rgba(245,158,11,.6)!important}
+.badge.on{background:linear-gradient(135deg,rgba(245,158,11,.75),rgba(236,72,153,.7))!important;color:#fff!important;border-color:rgba(255,255,255,.5)!important}
+.stats div{background:rgba(255,255,255,.25)!important;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.stats div:nth-child(1){background:linear-gradient(135deg,rgba(16,185,129,.55),rgba(20,184,166,.45))!important}
+.stats div:nth-child(2){background:linear-gradient(135deg,rgba(14,165,233,.55),rgba(99,102,241,.45))!important}
+.stats div:nth-child(3){background:linear-gradient(135deg,rgba(245,158,11,.55),rgba(236,72,153,.45))!important}
+.task{background:rgba(255,255,255,.3)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 12px rgba(76,29,149,.06)}
+.task.p1{background:rgba(255,228,230,.35)!important}
+.task.p2{background:rgba(254,243,199,.35)!important}
+.task.p3{background:rgba(224,242,254,.35)!important}
+.wcol{background:rgba(255,255,255,.28)!important;backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.55)}
+.wcol:nth-child(odd){background:rgba(255,255,255,.22)!important}
+.proj{background:rgba(255,255,255,.3)!important;backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.55)!important}
+.heat div{background:rgba(255,255,255,.3)!important;backdrop-filter:blur(6px)}
+.bar{background:rgba(255,255,255,.35)!important}
+.xpbar{background:rgba(255,255,255,.35)!important}
+.top{background:rgba(255,255,255,.22)!important;backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%);border-bottom:1px solid rgba(255,255,255,.5)}
+#modal .box{background:rgba(255,255,255,.4)!important;backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.6)!important}
+.card{background:rgba(255,255,255,.28)!important;border:1px solid rgba(255,255,255,.6)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 30px rgba(76,29,149,.14)!important}
+.card h2,.empty,.muted{color:#2d1b4e}
+.tabs button:nth-child(5).on{background:linear-gradient(135deg,rgba(245,158,11,.75),rgba(132,204,22,.7))!important}
+.tabs button:nth-child(6).on{background:linear-gradient(135deg,rgba(99,102,241,.75),rgba(14,165,233,.7))!important}
+.tabs button:nth-child(5).on{background:linear-gradient(135deg,rgba(16,185,129,.75),rgba(5,150,105,.7))!important}
+.tabs button:nth-child(6).on{background:linear-gradient(135deg,rgba(245,158,11,.75),rgba(132,204,22,.7))!important}
+.tabs button:nth-child(7).on{background:linear-gradient(135deg,rgba(99,102,241,.75),rgba(14,165,233,.7))!important}
+.sg-wrap{overflow-x:auto;border-radius:16px;padding:10px;background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.55);-webkit-overflow-scrolling:touch}
+.sg-row{display:flex;align-items:center;gap:5px;min-width:max-content;margin-bottom:5px}
+.sg-name{width:120px;position:sticky;right:0;z-index:2;background:rgba(255,255,255,.85);border-radius:10px;padding:5px 8px;font-size:12px;font-weight:700;color:var(--text);flex:0 0 auto}
+.sg-head .sg-name{background:transparent;font-weight:600}
+.sg-day{width:40px;text-align:center;font-size:12px;line-height:1.3;flex:0 0 auto}
+.sg-day span{display:inline-block;font-weight:800;min-width:24px;border-radius:8px}
+.sg-day small{display:block;color:var(--muted);font-weight:600}
+.sg-day.fri span,.sg-day.fri small{color:var(--bad)}
+.sg-day span.now{background:linear-gradient(135deg,var(--ok),var(--sky));color:#fff;padding:0 4px}
+.sg-cell{width:40px;height:40px;border-radius:10px;border:1.5px dashed rgba(139,92,246,.28);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;cursor:pointer;flex:0 0 auto;transition:transform .1s;user-select:none}
+.sg-cell:hover{transform:scale(1.07)}
+.sg-chip{display:inline-block;min-width:26px;text-align:center;padding:1px 7px;border-radius:8px;font-weight:800;font-size:12px}
+#cellModal{position:fixed;inset:0;background:rgba(88,28,135,.25);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;z-index:50}
+#cellModal.open{display:flex}
+#cellModal .box{background:rgba(255,255,255,.4);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:20px;width:100%;max-width:520px;margin-top:16px;box-shadow:0 20px 50px rgba(88,28,135,.25);border-top:5px solid var(--pink)}
+#cellModal label{display:block;font-size:12px;color:var(--purple);font-weight:600;margin:10px 0 4px}
+#cellModal input,#cellModal select,#cellModal textarea{width:100%}
+.sg-cell.has-note{box-shadow:inset 0 0 0 2px var(--purple)}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">
+    <h1>برنامه‌ریز من</h1>
+    <div class="game" id="gamebar"></div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-tab="today" class="on">امروز</button>
+    <button data-tab="week">هفته</button>
+    <button data-tab="projects">پروژه‌ها</button>
+    <button data-tab="analytics">تحلیل</button>
+    <button data-tab="finance">مالی</button>
+    <button data-tab="shifts">شیفت</button>
+    <button data-tab="settings">تنظیمات</button>
+  </div>
+</div>
+
+<main id="view"></main>
+
+<div id="modal">
+  <div class="box">
+    <h2 id="mHead" style="margin:0 0 6px;color:var(--accent);font-size:16px">کار جدید</h2>
+    <label>عنوان</label>
+    <input id="mTitle" placeholder="مثلاً ۲۰ دقیقه مطالعه فصل ۳">
+    <div class="row">
+      <div class="grow"><label>نوع</label>
+        <select id="mKind">
+          <option value="once">یک‌بار</option>
+          <option value="daily">هر روز</option>
+          <option value="weekdays">روزهای کاری</option>
+          <option value="weekly">هفتگی</option>
+        </select></div>
+      <div class="grow"><label>تاریخ (شروع)</label><input type="date" id="mDate"></div>
+    </div>
+    <div class="row">
+      <div class="grow"><label>ساعت (اختیاری)</label><input type="time" id="mTime"></div>
+      <div class="grow"><label>مدت (دقیقه)</label><input type="number" id="mDur" min="5" step="5" value="30"></div>
+    </div>
+    <div class="row">
+      <div class="grow"><label>اولویت</label>
+        <select id="mPrio">
+          <option value="1">بالا</option>
+          <option value="2" selected>متوسط</option>
+          <option value="3">پایین</option>
+        </select></div>
+      <div class="grow"><label>یادآوری در تقویم آیفون</label>
+        <select id="mRemind">
+          <option value="0">همان لحظه</option>
+          <option value="5">۵ دقیقه قبل</option>
+          <option value="15">۱۵ دقیقه قبل</option>
+          <option value="30">۳۰ دقیقه قبل</option>
+          <option value="60">۱ ساعت قبل</option>
+          <option value="1440">۱ روز قبل</option>
+        </select></div>
+    </div>
+    <label>پروژه</label>
+    <select id="mProject"></select>
+    <label>زیرکارها (هر خط یک مورد)</label>
+    <textarea id="mSubs" placeholder="مثلاً: فصل ۳ را بخوان&#10;سه تمرین حل کن"></textarea>
+    <label>یادداشت</label>
+    <textarea id="mNotes"></textarea>
+    <div class="row" style="margin-top:12px">
+      <button id="mSave" class="grow">ذخیره</button>
+      <button class="ghost" id="mCancel">انصراف</button>
+    </div>
+  </div>
+</div>
+<div id="cellModal"><div class="box">
+  <h2 id="cHead" style="margin:0 0 6px;color:var(--accent);font-size:16px">برنامه‌ی روز</h2>
+  <label>شیفت</label>
+  <select id="cShift"></select>
+  <label>کارهای این روز (هر کدام یک گزینه‌ی تیک‌دار)</label>
+  <div id="cItems"></div>
+  <div class="row" style="margin-top:6px"><input id="cNewItem" class="grow" placeholder="کار جدید بنویسید و Enter بزنید"><button class="sm" data-act="cAdd">افزودن</button></div>
+  <div class="row" style="margin-top:12px"><button id="cSave" class="grow">ذخیره</button><button class="ghost" id="cCancel">انصراف</button></div>
+</div></div>
+<input type="file" id="importFile" accept="application/json" class="hidden">
+
+<script>
+(function () {
+"use strict";
+
+// ================= constants & helpers =================
+const KEY = "dailyPlanner.v3";
+const FA_MONTHS = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+const FA_WEEK = ["یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنج‌شنبه","جمعه","شنبه"];
+const ORDER_SAT = [6,0,1,2,3,4,5];
+const KIND = { once:"یک‌بار", daily:"هر روز", weekdays:"روزهای کاری", weekly:"هفتگی" };
+const PRIO = { 1:"بالا", 2:"متوسط", 3:"پایین" };
+const PRIO_XP = { 1:30, 2:20, 3:10 };
+const COLORS = { "#5b8cff":"آبی", "#3ccf91":"سبز", "#ffb020":"نارنجی", "#ff6b6b":"قرمز", "#b58cff":"بنفش" };
+const MOODS = ["😞","😐","🙂","😄"];
+const REMIND_OPTS = [[0,"همان لحظه"],[5,"۵ دقیقه قبل"],[15,"۱۵ دقیقه قبل"],[30,"۳۰ دقیقه قبل"],[60,"۱ ساعت قبل"],[1440,"۱ روز قبل"]];
+
+const pad = n => String(n).padStart(2, "0");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+const parseYmd = s => { const p = s.split("-").map(Number); return new Date(p[0], p[1]-1, p[2]); };
+const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const todayYmd = () => ymd(new Date());
+const toMin = t => { const p = t.split(":").map(Number); return p[0]*60 + p[1]; };
+const fromMin = n => pad(Math.floor(n/60)) + ":" + pad(n % 60);
+const nowMin = () => { const n = new Date(); return n.getHours()*60 + n.getMinutes(); };
+const isWorkday = d => parseYmd(d).getDay() !== 5; // Friday = weekend
+
+// Gregorian -> Jalali (checked: 2024-03-20 = 1403/01/01)
+function toJalali(s) {
+  const p = s.split("-").map(Number), gy = p[0], gm = p[1], gd = p[2];
+  const gdm = [0,31,59,90,120,151,181,212,243,273,304,334];
+  const gy2 = gm > 2 ? gy + 1 : gy;
+  let days = 355666 + 365*gy + Math.floor((gy2+3)/4) - Math.floor((gy2+99)/100) + Math.floor((gy2+399)/400) + gd + gdm[gm-1];
+  let jy = -1595 + 33*Math.floor(days/12053);
+  days %= 12053;
+  jy += 4*Math.floor(days/1461);
+  days %= 1461;
+  if (days > 365) { jy += Math.floor((days-1)/365); days = (days-1) % 365; }
+  const jm = days < 186 ? 1 + Math.floor(days/31) : 7 + Math.floor((days-186)/30);
+  const jd = 1 + (days < 186 ? days % 31 : (days-186) % 30);
+  return { y: jy, m: jm, d: jd };
+}
+const jFull = s => { const j = toJalali(s); return j.d + " " + FA_MONTHS[j.m-1] + " " + j.y; };
+const jDay = s => toJalali(s).d;
+
+// ================= state =================
+function defaults() {
+  return { tasks:[], projects:[], journal:{}, focus:[], shiftPresets:[], shifts:{}, shiftCycle:[], shiftRows:[], finance:{ entries:[], currency:"تومان", budgets:{} },
+           settings:{ dayStart:"08:00", dayEnd:"22:00", capacity:6, breakMin:10, defaultRemind:15 } };
+}
+function normalize(s) {
+  const d = defaults();
+  s = s || {};
+  return { updatedAt: s.updatedAt || 0, tasks: Array.isArray(s.tasks) ? s.tasks : [],
+           projects: Array.isArray(s.projects) ? s.projects : [],
+           journal: s.journal || {},
+           focus: Array.isArray(s.focus) ? s.focus : [],
+           shiftPresets: Array.isArray(s.shiftPresets) ? s.shiftPresets : [],
+           shifts: s.shifts || {},
+           shiftCycle: Array.isArray(s.shiftCycle) ? s.shiftCycle : [],
+           shiftRows: Array.isArray(s.shiftRows) ? s.shiftRows : [],
+           shiftNotes: s.shiftNotes || {},
+           finance: { entries: Array.isArray((s.finance||{}).entries) ? s.finance.entries : [], currency: (s.finance||{}).currency || "تومان", budgets: (s.finance||{}).budgets || {} },
+           settings: Object.assign(d.settings, s.settings || {}) };
+}
+function load() { try { return normalize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return defaults(); } }
+function save() { try { state.updatedAt = Date.now(); localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} scheduleSync(); }
+let state = load();
+
+let tab = "today";
+let selected = todayYmd();
+let editId = null;
+let projectView = null;
+const T = { mode:"focus", left:25*60, run:null, taskId:"" };
+
+// ================= task logic =================
+function occursOn(t, d) {
+  if (t.kind === "once") return t.date === d;
+  if (d < t.date) return false;
+  if (t.kind === "daily") return true;
+  if (t.kind === "weekdays") return isWorkday(d);
+  if (t.kind === "weekly") return parseYmd(d).getDay() === parseYmd(t.date).getDay();
+  return false;
+}
+const isDone = (t, d) => (t.doneOn || []).indexOf(d) >= 0;
+const effTime = (t, d) => (t.plan && t.plan[d]) || t.time || "";
+const durOf = t => t.duration || 30;
+
+function setDone(t, d, on) {
+  t.doneOn = t.doneOn || []; t.doneAt = t.doneAt || {};
+  const i = t.doneOn.indexOf(d);
+  if (on) {
+    if (i < 0) t.doneOn.push(d);
+    if (d === todayYmd()) { const n = new Date(); t.doneAt[d] = pad(n.getHours()) + ":" + pad(n.getMinutes()); }
+  } else {
+    if (i >= 0) t.doneOn.splice(i, 1);
+    delete t.doneAt[d];
+  }
+  save();
+}
+
+function streakOf(t) {
+  if (t.kind === "once") return 0;
+  let n = 0, s = todayYmd();
+  for (let i = 0; i < 800; i++) {
+    if (s < t.date) break;
+    if (occursOn(t, s)) {
+      if (isDone(t, s)) n++;
+      else if (s !== todayYmd()) break;
+    }
+    s = addDays(s, -1);
+  }
+  return n;
+}
+
+function backlog() {
+  const today = todayYmd();
+  return state.tasks.filter(t => t.kind === "once" && t.date < today && !isDone(t, t.date))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.priority - b.priority);
+}
+
+function dayItems(d) {
+  return state.tasks.filter(t => occursOn(t, d)).map(t => ({ t: t, time: effTime(t, d) }));
+}
+function dayFocus(d) { return state.focus.filter(f => f.date === d).reduce((a, f) => a + f.min, 0); }
+
+function projectProgress(pid) {
+  let total = 0, done = 0;
+  state.tasks.filter(t => t.projectId === pid && t.kind === "once").forEach(t => {
+    total++; if (isDone(t, t.date)) done++;
+    (t.subtasks || []).forEach(s => { total++; if (s.done) done++; });
+  });
+  return total ? Math.round(done / total * 100) : 0;
+}
+
+function allDoneDates() {
+  const s = {};
+  state.tasks.forEach(t => (t.doneOn || []).forEach(d => { s[d] = true; }));
+  return s;
+}
+
+function gameStats() {
+  let xp = 0, completions = 0;
+  const dates = allDoneDates();
+  state.tasks.forEach(t => {
+    (t.doneOn || []).forEach(() => { xp += PRIO_XP[t.priority] || 10; completions++; });
+    (t.subtasks || []).forEach(s => { if (s.done) xp += 5; });
+  });
+  Object.keys(dates).forEach(d => {
+    const items = dayItems(d);
+    if (items.length && items.every(x => isDone(x.t, d))) xp += 20; // perfect-day bonus
+  });
+  let s = todayYmd();
+  if (!dates[s]) s = addDays(s, -1);
+  let streak = 0;
+  while (dates[s]) { streak++; s = addDays(s, -1); }
+  return { xp: xp, level: Math.floor(xp / 100) + 1, into: xp % 100, streak: streak, completions: completions };
+}
+
+function badgesList(g) {
+  return [
+    { ok: g.completions >= 1, t: "اولین کار" },
+    { ok: g.streak >= 3, t: "۳ روز پیاپی" },
+    { ok: g.streak >= 7, t: "۷ روز پیاپی" },
+    { ok: g.xp >= 300, t: "۳۰۰ امتیاز" },
+    { ok: g.xp >= 1000, t: "۱۰۰۰ امتیاز" },
+    { ok: state.focus.length >= 10, t: "۱۰ جلسه تمرکز" },
+    { ok: state.projects.some(p => projectProgress(p.id) === 100 && state.tasks.some(t => t.projectId === p.id)), t: "پروژه کامل" }
+  ];
+}
+
+// Smart planner: capacity, breaks, morning for high priority, no overlaps.
+function autoPlan(d) {
+  const today = todayYmd(), S = state.settings;
+  const dayStart = toMin(S.dayStart), dayEnd = toMin(S.dayEnd);
+  const brk = Math.max(0, parseInt(S.breakMin, 10) || 0);
+  const capMin = (parseFloat(S.capacity) || 6) * 60;
+
+  backlog().forEach(t => { t.date = d; t.postponed = (t.postponed || 0) + 1; });
+
+  const all = state.tasks.filter(t => occursOn(t, d));
+  const timed = all.filter(t => effTime(t, d));
+  let used = timed.reduce((a, t) => a + durOf(t), 0);
+  const busy = timed.map(t => { const s = toMin(effTime(t, d)); return [s, s + durOf(t) + brk]; }).concat(shiftBusy(d, brk));
+  const free = all.filter(t => !isDone(t, d) && !effTime(t, d))
+    .sort((a, b) => a.priority - b.priority || durOf(a) - durOf(b));
+
+  let startAll = dayStart;
+  if (d === today) startAll = Math.max(dayStart, Math.ceil(nowMin() / 5) * 5);
+  const morningEnd = Math.min(12 * 60, dayEnd);
+
+  const fits = (s, dur) => s + dur <= dayEnd && !busy.some(b => s < b[1] && s + dur + brk > b[0]);
+  let placed = 0, overCap = 0, noRoom = 0;
+  free.forEach(t => {
+    const dur = durOf(t);
+    if (used + dur > capMin) { overCap++; return; }
+    const windows = t.priority === 1 ? [[startAll, morningEnd], [startAll, dayEnd]] : [[startAll, dayEnd]];
+    let slot = null;
+    for (let w = 0; w < windows.length && slot === null; w++) {
+      for (let s = Math.max(windows[w][0], startAll); s + dur <= windows[w][1]; s += 5) {
+        if (fits(s, dur)) { slot = s; break; }
+      }
+    }
+    if (slot === null) { noRoom++; return; }
+    t.plan = t.plan || {};
+    t.plan[d] = fromMin(slot);
+    busy.push([slot, slot + dur + brk]);
+    used += dur; placed++;
+  });
+  save();
+  return { placed: placed, overCap: overCap, noRoom: noRoom };
+}
+
+function clearPlan(d) {
+  state.tasks.forEach(t => { if (t.plan) delete t.plan[d]; });
+  save();
+}
+
+// ================= shifts =================
+const presetById = id => state.shiftPresets.find(p => p.id === id) || null;
+function shiftOn(d) {
+  const v = state.shifts[d];
+  if (!v) return null;
+  if (v === "off") return { off: true };
+  const p = presetById(v);
+  return p ? { preset: p } : null;
+}
+// busy minutes on day d caused by shifts (night shifts spill into next day)
+function shiftBusy(d, brk) {
+  const out = [];
+  const a = shiftOn(d);
+  if (a && a.preset) {
+    const s = toMin(a.preset.start), e = toMin(a.preset.end);
+    out.push([s, (e > s ? e : 1440) + brk]);
+  }
+  const prev = shiftOn(addDays(d, -1));
+  if (prev && prev.preset) {
+    const s = toMin(prev.preset.start), e = toMin(prev.preset.end);
+    if (e <= s) out.push([0, e + brk]);
+  }
+  return out;
+}
+function shiftLabel(d) {
+  const a = shiftOn(d);
+  if (!a) return "";
+  if (a.off) return "استراحت";
+  return a.preset.name + " " + a.preset.start + "–" + a.preset.end;
+}
+function shiftSelect(d) {
+  const cur = state.shifts[d] || "";
+  return '<select data-act="shiftDay" data-d="' + d + '"><option value="">بدون شیفت</option><option value="off"' + (cur === "off" ? " selected" : "") + '>روز استراحت</option>' +
+    state.shiftPresets.map(p => '<option value="' + p.id + '"' + (cur === p.id ? " selected" : "") + '>' + esc(p.name) + ' ' + p.start + '–' + p.end + '</option>').join("") + '</select>';
+}
+function shiftBannerHtml(d) {
+  const label = shiftLabel(d);
+  const items = itemsOf("me", d);
+  const list = items.length ? '<div class="subs" style="margin-top:8px">' + items.map((it, i) =>
+    '<label class="' + (it.done ? "d" : "") + '"><input type="checkbox" data-act="nItem" data-d="' + d + '" data-i="' + i + '"' + (it.done ? " checked" : "") + '>' + esc(it.text) + '</label>').join("") + '</div>' : "";
+  const und = undoneFor(d);
+  const warn = und.length ? '<p class="muted" style="margin:8px 0 0">⏰ ' + und.length + ' کار تیک‌نخورده؛ یادآوری ساعت ' + esc(state.settings.undoneTime || "20:00") + '</p>' : '';
+  const perm = ("Notification" in window && Notification.permission === "default") ? '<button class="ghost sm" data-act="askNotif" style="margin-top:6px">فعال‌سازی اعلان مرورگر</button>' : '';
+  return '<section class="card c-sun"><h2><span>شیفت: ' + (label ? esc(label) : "ثبت نشده") + '</span>' + shiftSelect(d) + '</h2>' + list + warn + perm + '</section>';
+}
+function cycleLabel(v) { return v === "off" ? "استراحت" : (presetById(v) ? presetById(v).name : "؟"); }
+
+// ---- checklist items per day (stored as array of {id,text,done}) ----
+function itemsOf(rowId, d) {
+  const nm = noteMap(rowId);
+  let v = nm[d];
+  if (!v) return [];
+  if (typeof v === "string") { // migrate old text notes into checklist items
+    v = v.split("\n").map(x => x.trim()).filter(Boolean)
+      .map((t, i) => ({ id: "i" + Date.now().toString(36) + i, text: t, done: false }));
+    if (v.length) nm[d] = v; else delete nm[d];
+  }
+  return Array.isArray(v) ? v : [];
+}
+function setItems(rowId, d, arr) {
+  const nm = noteMap(rowId);
+  if (arr.length) nm[d] = arr; else delete nm[d];
+  save();
+}
+function renderCellItems() {
+  const box = document.getElementById("cItems");
+  const arr = itemsOf(cellCtx.row, cellCtx.d);
+  box.innerHTML = arr.length ? arr.map((it, i) =>
+    '<div class="subs" style="display:flex;align-items:center;gap:6px"><label style="flex:1;color:var(--text)' + (it.done ? ";text-decoration:line-through;opacity:.6" : "") + '">' +
+    '<input type="checkbox" data-act="cTog" data-i="' + i + '"' + (it.done ? " checked" : "") + '> ' + esc(it.text) + '</label>' +
+    '<button class="danger sm" data-act="cDel" data-i="' + i + '">×</button></div>').join("")
+    : '<p class="empty">هنوز کاری ننوشته‌اید.</p>';
+}
+
+// ---- undone checklist reminders ----
+function undoneFor(d) {
+  const out = [];
+  const rows = [{ id: "me", name: "شیفت من" }].concat(state.shiftRows.map(r => ({ id: r.id, name: r.name })));
+  rows.forEach(r => {
+    itemsOf(r.id, d).forEach(it => { if (!it.done) out.push({ row: r.id, rowName: r.name, text: it.text }); });
+  });
+  return out;
+}
+function showToast(msg) {
+  let t = document.getElementById("toast");
+  if (!t) {
+    t = document.createElement("div"); t.id = "toast";
+    t.style.cssText = "position:fixed;bottom:16px;left:50%;transform:translateX(-50%);max-width:92vw;background:rgba(255,255,255,.85);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.7);border-radius:16px;padding:12px 16px;box-shadow:0 12px 30px rgba(88,28,135,.25);color:#3b0764;z-index:99;white-space:pre-wrap;font-size:14px;display:none";
+    document.body.appendChild(t);
+  }
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(showToast._h); showToast._h = setTimeout(() => { t.style.display = "none"; }, 12000);
+}
+function checkUndoneReminder() {
+  const now = new Date();
+  const hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
+  const due = state.settings.undoneTime || "20:00";
+  const today = todayYmd();
+  if (hm < due) return;
+  if (localStorage.getItem("dailyPlanner.undoneRemind") === today) return;
+  const list = undoneFor(today);
+  if (!list.length) return;
+  localStorage.setItem("dailyPlanner.undoneRemind", today);
+  const body = list.slice(0, 8).map(x => "• " + (x.row === "me" ? "" : "[" + x.rowName + "] ") + x.text).join("\n") + (list.length > 8 ? "\n…" : "");
+  showToast("⏰ هنوز " + list.length + " کار امروز تیک نخورده:\n" + body);
+  if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification("کارهای تیک‌نخورده‌ی امروز", { body: list.length + " کار انجام نشده", tag: "undone-" + today }); } catch (e) {}
+  }
+}
+function askNotifPermission() {
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission().then(() => renderView()).catch(() => {});
+  }
+}
+
+// ---- cell editor (shift + checklist per day) ----
+let cellCtx = null;
+function rowMap(rowId) {
+  return rowId === "me" ? state.shifts : ((state.shiftRows.find(r => r.id === rowId) || {}).shifts);
+}
+function noteMap(rowId) {
+  state.shiftNotes = state.shiftNotes || {};
+  state.shiftNotes[rowId] = state.shiftNotes[rowId] || {};
+  return state.shiftNotes[rowId];
+}
+function openCell(rowId, d) {
+  const map = rowMap(rowId);
+  if (!map) return;
+  cellCtx = { row: rowId, d: d };
+  const r = rowId === "me" ? { name: "شیفت من" } : state.shiftRows.find(x => x.id === rowId);
+  document.getElementById("cHead").textContent = (r ? r.name : "") + " · " + FA_WEEK[parseYmd(d).getDay()] + " " + jFull(d);
+  const cur = map[d] || "";
+  document.getElementById("cShift").innerHTML = '<option value="">بدون شیفت</option><option value="off"' + (cur === "off" ? " selected" : "") + '>روز استراحت</option>' +
+    state.shiftPresets.map(p => '<option value="' + p.id + '"' + (cur === p.id ? " selected" : "") + '>' + esc(p.name) + ' ' + p.start + '–' + p.end + '</option>').join("");
+  document.getElementById("cNewItem").value = "";
+  renderCellItems();
+  document.getElementById("cellModal").classList.add("open");
+  setTimeout(() => document.getElementById("cNewItem").focus(), 50);
+}
+function closeCell() { document.getElementById("cellModal").classList.remove("open"); cellCtx = null; }
+function saveCell() {
+  if (!cellCtx) return;
+  const map = rowMap(cellCtx.row);
+  if (map) {
+    const v = document.getElementById("cShift").value;
+    if (v) map[cellCtx.d] = v; else delete map[cellCtx.d];
+    save();
+  }
+  closeCell(); renderView();
+}
+
+// ================= garden: daily tree + yearly scene =================
+let gardenPrefix = "";
+function dayGoal(d) {
+  const tasks = dayItems(d);
+  const cl = itemsOf("me", d);
+  const total = tasks.length + cl.length;
+  const done = tasks.filter(x => isDone(x.t, d)).length + cl.filter(i => i.done).length;
+  return { total: total, done: done, pct: total ? Math.round(done / total * 100) : 0 };
+}
+function isPerfectDay(d) { const g = dayGoal(d); return g.total > 0 && g.done === g.total; }
+function perfectDaysThisYear() {
+  const today = todayYmd(), jy = toJalali(today).y;
+  let n = 0;
+  for (let i = 0; i < 370; i++) {
+    const d = addDays(today, -i);
+    if (toJalali(d).y !== jy) break;
+    if (isPerfectDay(d)) n++;
+  }
+  return n;
+}
+const GARDEN_STAGES = [
+  { at: 0, name: "بذر" }, { at: 1, name: "نهال" }, { at: 10, name: "درخت" }, { at: 30, name: "کنده‌ی بزرگ" },
+  { at: 60, name: "مرغزار" }, { at: 120, name: "خانه" }, { at: 200, name: "ساختمان‌ها" }, { at: 300, name: "شهر" }
+];
+function treeSvg(pct, x, y, scale) {
+  const gid = "tg" + x + "_" + y + "_" + Math.round(scale * 10);
+  const p = Math.max(0, Math.min(100, pct)) / 100;
+  const o = (p * 100).toFixed(1);
+  const trunk = '<rect x="' + (x - 6 * scale) + '" y="' + (y - 40 * scale) + '" width="' + (12 * scale) + '" height="' + (42 * scale) + '" rx="' + (3 * scale) + '" fill="#8b5a2b"/>';
+  const crown = '<g fill="url(#' + gid + ')">' +
+    '<circle cx="' + x + '" cy="' + (y - 60 * scale) + '" r="' + (26 * scale) + '"/>' +
+    '<circle cx="' + (x - 18 * scale) + '" cy="' + (y - 48 * scale) + '" r="' + (18 * scale) + '"/>' +
+    '<circle cx="' + (x + 18 * scale) + '" cy="' + (y - 48 * scale) + '" r="' + (18 * scale) + '"/></g>';
+  const grad = '<defs><linearGradient id="' + gid + '" x1="0" y1="1" x2="0" y2="0">' +
+    '<stop offset="0" stop-color="#16a34a"/><stop offset="' + o + '%" stop-color="#16a34a"/>' +
+    '<stop offset="' + o + '%" stop-color="#e5e7eb"/><stop offset="1" stop-color="#e5e7eb"/></linearGradient></defs>';
+  const fruit = p >= 1 ? '<circle cx="' + (x - 10 * scale) + '" cy="' + (y - 58 * scale) + '" r="' + (3 * scale) + '" fill="#f43f5e"/><circle cx="' + (x + 12 * scale) + '" cy="' + (y - 66 * scale) + '" r="' + (3 * scale) + '" fill="#f59e0b"/>' : "";
+  return grad + trunk + crown + fruit;
+}
+function gardenDayHtml(d) {
+  const g = dayGoal(d);
+  if (!g.total) return "";
+  const full = g.pct === 100;
+  return '<section class="card"><h2><span>درخت امروز</span><span class="muted" style="font-size:13px">' + g.done + ' از ' + g.total + ' کار</span></h2>' +
+    '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
+    '<svg viewBox="0 0 120 120" width="120" height="120" aria-label="پیشرفت درخت">' + treeSvg(g.pct, 60, 112, 1) + '</svg>' +
+    '<div style="flex:1;min-width:160px"><div class="bar" style="height:12px"><div style="width:' + g.pct + '%;background:linear-gradient(90deg,#16a34a,#84cc16)"></div></div>' +
+    '<p style="margin:8px 0 0">' + (full ? "🌳 درخت امروز کامل شد! همه‌ی کارها انجام شد." : "با هر کار تیک‌خورده، درخت سبزتر می‌شود. " + g.pct + '٪ کامل است.') + '</p></div></div></section>';
+}
+function gardenYearHtml() {
+  const n = perfectDaysThisYear();
+  let st = GARDEN_STAGES[0], nxt = null;
+  GARDEN_STAGES.forEach((x, i) => { if (n >= x.at) st = x; else if (!nxt) nxt = x; });
+  const has = at => n >= at;
+  let scene = '<rect x="0" y="0" width="300" height="170" fill="#e0f2fe"/>' +
+    '<circle cx="262" cy="30" r="14" fill="#fde68a"/>' +
+    '<rect x="0" y="140" width="300" height="30" fill="#bbf7d0"/>';
+  if (has(1)) scene += treeSvg(has(10) ? 100 : 100, 40, 140, 0.45);
+  if (has(10)) scene += treeSvg(100, 92, 140, 0.9);
+  if (has(30)) scene += '<rect x="130" y="122" width="96" height="26" rx="13" fill="#a16207"/><ellipse cx="130" cy="135" rx="7" ry="13" fill="#d6a46b"/><ellipse cx="130" cy="135" rx="3" ry="6" fill="#92400e"/>';
+  if (has(60)) {
+    scene += '<rect x="0" y="150" width="300" height="20" fill="#4ade80"/>';
+    for (let x = 8; x < 300; x += 14) scene += '<path d="M' + x + ' 152 q3 -8 6 0 q3 -8 6 0" stroke="#15803d" stroke-width="2" fill="none"/>';
+    [[18,158,"#f472b6"],[60,162,"#facc15"],[150,157,"#fb7185"],[210,163,"#fde047"],[275,158,"#f472b6"]].forEach(f => { scene += '<circle cx="' + f[0] + '" cy="' + f[1] + '" r="3" fill="' + f[2] + '"/>'; });
+  }
+  if (has(120)) scene += '<rect x="176" y="96" width="50" height="46" fill="#fef3c7" stroke="#92400e" stroke-width="2"/><polygon points="168,98 201,68 234,98" fill="#dc2626"/><rect x="194" y="116" width="14" height="26" fill="#78350f"/><rect x="212" y="110" width="10" height="10" fill="#7dd3fc"/>';
+  if (has(200)) scene += '<rect x="238" y="60" width="26" height="82" fill="#cbd5e1"/><rect x="266" y="80" width="30" height="62" fill="#94a3b8"/>' +
+    '<rect x="243" y="70" width="5" height="5" fill="#fde68a"/><rect x="252" y="70" width="5" height="5" fill="#fde68a"/><rect x="271" y="90" width="5" height="5" fill="#fde68a"/><rect x="281" y="90" width="5" height="5" fill="#fde68a"/>';
+  if (has(300)) scene += '<rect x="20" y="40" width="40" height="102" fill="#e2e8f0"/><rect x="26" y="50" width="28" height="6" fill="#60a5fa"/><rect x="26" y="66" width="28" height="6" fill="#60a5fa"/><polygon points="40,20 26,40 54,40" fill="#64748b"/>';
+  const pctNext = nxt ? Math.round(n / nxt.at * 100) : 100;
+  return '<section class="card"><h2><span>باغ سال</span><span class="muted" style="font-size:13px">مرحله: ' + st.name + '</span></h2>' +
+    '<svg viewBox="0 0 300 170" width="100%" style="border-radius:14px;display:block">' + scene + '</svg>' +
+    '<div class="bar" style="margin-top:10px"><div style="width:' + Math.min(100, pctNext) + '%;background:linear-gradient(90deg,#16a34a,#84cc16)"></div></div>' +
+    '<p class="muted" style="margin:6px 0 0">' + n + ' روز کامل امسال' + (nxt ? ' — ' + (nxt.at - n) + ' روز تا «' + nxt.name + '»' : ' — بالاترین مرحله رسیدی!') + '</p></section>';
+}
+
+// ================= cloud sync via private GitHub Gist =================
+const GH_KEY = "dailyPlanner.gh";
+function ghCfg() { try { return JSON.parse(localStorage.getItem(GH_KEY)) || null; } catch (e) { return null; } }
+function ghSaveCfg(c) { localStorage.setItem(GH_KEY, JSON.stringify(c)); }
+async function ghReq(path, method, body) {
+  const c = ghCfg();
+  const r = await fetch("https://api.github.com" + path, {
+    method: method || "GET",
+    headers: { "Authorization": "Bearer " + c.token, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!r.ok) throw new Error("GitHub " + r.status);
+  return r.json();
+}
+async function ghPush() {
+  const c = ghCfg();
+  if (!c || !c.token) return;
+  const files = { "barnameh-data.json": { content: JSON.stringify(state) }, "barnameh.ics": { content: buildIcs() || "BEGIN:VCALENDAR\r\nEND:VCALENDAR" } };
+  if (c.gist) {
+    await ghReq("/gists/" + c.gist, "PATCH", { files: files });
+  } else {
+    const g = await ghReq("/gists", "POST", { description: "Daily Planner sync", public: false, files: files });
+    c.gist = g.id; c.owner = g.owner.login; ghSaveCfg(c);
+  }
+  c.last = Date.now(); ghSaveCfg(c);
+}
+async function ghPull(force) {
+  const c = ghCfg();
+  if (!c || !c.gist) return false;
+  const g = await ghReq("/gists/" + c.gist);
+  const f = g.files && g.files["barnameh-data.json"];
+  if (!f || !f.content) return false;
+  const remote = normalize(JSON.parse(f.content));
+  if (!force && (remote.updatedAt || 0) <= (state.updatedAt || 0)) return false;
+  state = remote;
+  localStorage.setItem(KEY, JSON.stringify(state));
+  if (!c.owner && g.owner) { c.owner = g.owner.login; ghSaveCfg(c); }
+  c.last = Date.now(); ghSaveCfg(c);
+  return true;
+}
+let syncTimer = null;
+function scheduleSync() {
+  const c = ghCfg();
+  if (!c || !c.token) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { ghPush().then(() => renderView()).catch(() => showToast("همگام‌سازی ابری انجام نشد. اتصال اینترنت یا توکن را بررسی کنید.")); }, 3000);
+}
+function syncUrl() {
+  const c = ghCfg();
+  return c && c.gist && c.owner ? "https://gist.githubusercontent.com/" + c.owner + "/" + c.gist + "/raw/barnameh.ics" : "";
+}
+
+// ================= rendering helpers =================
+function rowHtml(t, d, time) {
+  const done = isDone(t, d), dur = durOf(t);
+  const proj = state.projects.find(p => p.id === t.projectId);
+  const st = t.kind !== "once" ? streakOf(t) : 0;
+  const overdue = t.kind === "once" && t.date < todayYmd() && !done;
+  const subs = t.subtasks || [];
+  const subHtml = subs.length ? '<div class="subs">' + subs.map(s =>
+      '<label class="' + (s.done ? "d" : "") + '"><input type="checkbox" data-act="sub" data-id="' + t.id + '" data-sid="' + s.id + '"' + (s.done ? " checked" : "") + '>' + esc(s.title) + '</label>').join("") + '</div>' : "";
+  return '<div class="task p' + t.priority + (done ? " done" : "") + '">' +
+    '<input type="checkbox" data-act="toggle" data-id="' + t.id + '" data-d="' + d + '"' + (done ? " checked" : "") + '>' +
+    '<div class="info">' +
+      '<div class="ttl">' + (proj ? '<span class="dot" style="background:' + proj.color + '"></span>' : "") + esc(t.title) + '</div>' +
+      '<div class="meta">' +
+        (time ? '<span class="time">' + time + ' – ' + fromMin(toMin(time) + dur) + '</span>' : '<span class="time none">بدون زمان</span>') +
+        dur + ' دقیقه · ' + KIND[t.kind] + ' · ' + PRIO[t.priority] +
+        (proj ? ' · ' + esc(proj.name) : "") +
+        (st ? ' <span class="tag warn">🔥 ' + st + ' روز</span>' : "") +
+        (overdue ? ' <span class="tag bad">عقب‌افتاده</span>' : "") +
+        (t.postponed ? ' <span class="tag">تعویق ×' + t.postponed + '</span>' : "") +
+      '</div>' + subHtml +
+    '</div>' +
+    '<div class="acts">' +
+      '<button class="ghost sm" data-act="focusTask" data-id="' + t.id + '" title="تمرکز">⏱</button>' +
+      '<button class="ghost sm" data-act="edit" data-id="' + t.id + '">ویرایش</button>' +
+      '<button class="danger sm" data-act="delete" data-id="' + t.id + '">حذف</button>' +
+    '</div></div>';
+}
+
+// ================= views =================
+function viewToday() {
+  const d = selected;
+  const items = dayItems(d);
+  const doneN = items.filter(x => isDone(x.t, d)).length;
+  const timed = items.filter(x => x.time).sort((a, b) => a.time.localeCompare(b.time));
+  const untimed = items.filter(x => !x.time).sort((a, b) => a.t.priority - b.t.priority);
+  const open = items.filter(x => !isDone(x.t, d))
+    .sort((a, b) => a.t.priority - b.t.priority || (a.time || "99:99").localeCompare(b.time || "99:99"));
+  const mit = open.slice(0, 3);
+  const pct = items.length ? Math.round(doneN / items.length * 100) : 0;
+  const jr = state.journal[d] || { energy: 0, mood: 0, note: "" };
+  const bl = backlog();
+  const focusMin = dayFocus(d);
+  const plannedMin = items.filter(x => !isDone(x.t, d)).reduce((a, x) => a + durOf(x.t), 0);
+  const capMin = (parseFloat(state.settings.capacity) || 6) * 60;
+  const isToday = d === todayYmd();
+
+  const energy = '<div class="row energy">' + [1,2,3,4,5].map(v =>
+      '<button class="' + (jr.energy === v ? "on" : "") + '" data-act="energy" data-v="' + v + '">' + "⚡".repeat(v) + '</button>').join("") + '</div>';
+  const mood = '<div class="row mood">' + MOODS.map((m, i) =>
+      '<button class="' + (jr.mood === i+1 ? "on" : "") + '" data-act="mood" data-v="' + (i+1) + '">' + m + '</button>').join("") + '</div>';
+
+  const mitHtml = mit.length ? mit.map(x => rowHtml(x.t, d, x.time)).join("") : '<p class="empty">کار بازی برای امروز نیست. عالی!</p>';
+  const timerOpts = '<option value="">بدون کار مشخص</option>' + open.map(x =>
+      '<option value="' + x.t.id + '"' + (T.taskId === x.t.id ? " selected" : "") + '>' + esc(x.t.title) + '</option>').join("");
+
+  return '' + shiftBannerHtml(d) +
+  '<section class="card">' +
+    '<h2><span>' + FA_WEEK[parseYmd(d).getDay()] + ' ' + jFull(d) + (isToday ? ' · امروز' : '') + '</span>' +
+      '<span class="row"><button class="ghost sm" data-act="prev">‹ قبل</button><button class="ghost sm" data-act="today">امروز</button><button class="ghost sm" data-act="next">بعد ›</button></span></h2>' +
+    '<div class="row"><input id="qTitle" class="grow" placeholder="کار سریع بنویس و Enter بزن…">' +
+      '<button data-act="quick">افزودن</button><button class="ghost" data-act="newtask">فرم کامل</button></div>' +
+  '</section>' +
+  '<div class="two"><div style="display:grid;gap:14px">' +
+    '<section class="card">' +
+      '<h2><span>برنامه‌ی این روز</span><span class="row">' +
+        '<button class="sm" data-act="autoplan">چینش هوشمند</button>' +
+        '<button class="ghost sm" data-act="clearplan">پاک کردن زمان‌ها</button></span></h2>' +
+      '<div class="stats">' +
+        '<div><b>' + doneN + '/' + items.length + '</b><span>انجام شده</span></div>' +
+        '<div><b>' + Math.round(plannedMin/60*10)/10 + '/' + Math.round(capMin/60*10)/10 + 'h</b><span>ساعت برنامه / ظرفیت</span></div>' +
+        '<div><b>' + focusMin + '</b><span>دقیقه تمرکز</span></div>' +
+      '</div>' +
+      '<div class="bar"><div style="width:' + pct + '%"></div></div>' +
+      '<div class="sub-h">زمان‌دار</div>' + (timed.length ? timed.map(x => rowHtml(x.t, d, x.time)).join("") : '<p class="empty">کار زمان‌داری نیست. با «چینش هوشمند» زمان بگیرید.</p>') +
+      '<div class="sub-h">بدون زمان</div>' + (untimed.length ? untimed.map(x => rowHtml(x.t, d, "")).join("") : '<p class="empty">همه کارها زمان دارند.</p>') +
+    '</section>' +
+    '<section class="card c-sun"><h2>انرژی و حال امروز</h2>' + energy + mood +
+      '<textarea data-act="note" placeholder="یادداشت کوتاه: چه چیزی خوب یا سخت بود؟" style="margin-top:8px">' + esc(jr.note) + '</textarea></section>' +
+  '</div><div style="display:grid;gap:14px;align-content:start">' +
+    '<section class="card c-pink"><h2>۳ کار مهم امروز</h2>' + mitHtml + '</section>' +
+    '<section class="card c-sky"><h2>تایمر تمرکز</h2>' +
+      '<div class="muted" id="timerMode" style="text-align:center"></div>' +
+      '<div class="timer" id="timerDisplay">25:00</div>' +
+      '<div class="row" style="justify-content:center"><button data-act="tStart">شروع</button><button class="ghost" data-act="tPause">توقف</button><button class="ghost" data-act="tReset">ریست</button></div>' +
+      '<div class="row" style="margin-top:8px"><select id="tSel" class="grow" data-act="tsel">' + timerOpts + '</select></div>' +
+      '<p class="muted">هر جلسه ۲۵ دقیقه، بعد ۵ دقیقه استراحت. اگر صفحه بسته شود، تایمر متوقف می‌شود.</p>' +
+    '</section>' +
+    '<section class="card"><h2><span>عقب‌افتاده‌ها</span><span class="tag bad">' + bl.length + '</span></h2>' +
+      (bl.length ? bl.slice(0, 8).map(t => '<div class="task p' + t.priority + '"><div class="info"><div class="ttl">' + esc(t.title) +
+        '</div><div class="meta">از ' + jFull(t.date) + '</div></div><div class="acts"><button class="sm" data-act="bring" data-id="' + t.id + '">به این روز</button></div></div>').join("")
+        : '<p class="empty">عقب‌افتاده‌ای نداری. عالی!</p>') +
+    '</section>' +
+  '</div></div>';
+}
+
+function viewWeek() {
+  const dow = parseYmd(selected).getDay();
+  const start = addDays(selected, -((dow + 1) % 7));
+  const today = todayYmd();
+  let cols = "";
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(start, i);
+    const items = dayItems(d).sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99") || a.t.priority - b.t.priority);
+    const done = items.filter(x => isDone(x.t, d)).length;
+    cols += '<div class="wcol ' + (d === selected ? "sel " : "") + (d === today ? "today" : "") + '">' +
+      '<div class="wh" data-day="' + d + '"><b>' + FA_WEEK[parseYmd(d).getDay()] + ' ' + jDay(d) + '</b><span class="muted">' + done + '/' + items.length + '</span></div>' +
+      (shiftLabel(d) ? '<div class="tag" style="display:block;text-align:center;margin:0 0 8px">' + esc(shiftLabel(d)) + '</div>' : '') +
+      '<button class="ghost sm" style="width:100%;margin-bottom:6px" data-act="autoday" data-d="' + d + '">چینش هوشمند</button>' +
+      (items.length ? items.map(x =>
+        '<div class="wi ' + (isDone(x.t, d) ? "done" : "") + '"><input type="checkbox" data-act="toggle" data-id="' + x.t.id + '" data-d="' + d + '"' + (isDone(x.t, d) ? " checked" : "") + '>' +
+        '<span class="lbl" data-act="edit" data-id="' + x.t.id + '">' + esc(x.t.title) + '</span>' +
+        '<span class="t">' + (x.time || "—") + '</span></div>').join("")
+        : '<p class="muted">خالی</p>') +
+    '</div>';
+  }
+  return '<section class="card"><h2><span>هفته‌ی ' + jFull(start) + ' تا ' + jFull(addDays(start, 6)) + '</span>' +
+    '<span class="row"><button class="ghost sm" data-act="prevWeek">‹ هفته قبل</button><button class="ghost sm" data-act="thisWeek">این هفته</button><button class="ghost sm" data-act="nextWeek">هفته بعد ›</button></span></h2>' +
+    '<p class="muted">روی تاریخ بزنید تا آن روز در تب «امروز» باز شود. تیک‌ها مستقیم کار می‌کنند.</p></section>' +
+    '<div class="week" style="margin-top:14px">' + cols + '</div>' +
+    '<section class="card" style="margin-top:14px"><div class="row"><button data-act="newtask">کار یا تکرار جدید</button></div></section>';
+}
+
+function viewProjects() {
+  const colorOpts = Object.keys(COLORS).map(c => '<option value="' + c + '">' + COLORS[c] + '</option>').join("");
+  if (projectView) {
+    const p = state.projects.find(x => x.id === projectView);
+    if (!p) { projectView = null; return viewProjects(); }
+    const tasks = state.tasks.filter(t => t.projectId === p.id);
+    const pr = projectProgress(p.id);
+    const today = todayYmd();
+    const rows = tasks.sort((a, b) => (a.date || "").localeCompare(b.date || "")).map(t => {
+      const d = t.kind === "once" ? t.date : today;
+      const done = t.kind === "once" ? isDone(t, t.date) : isDone(t, today);
+      return '<div class="task p' + t.priority + (done ? " done" : "") + '">' +
+        (t.kind === "once" ? '<input type="checkbox" data-act="toggle" data-id="' + t.id + '" data-d="' + d + '"' + (done ? " checked" : "") + '>' : '<span class="tag">تکرار</span>') +
+        '<div class="info"><div class="ttl">' + esc(t.title) + '</div><div class="meta">' + (t.kind === "once" ? jFull(t.date) : KIND[t.kind]) + ' · ' + PRIO[t.priority] + '</div>' +
+        ((t.subtasks || []).length ? '<div class="subs">' + t.subtasks.map(s =>
+          '<label class="' + (s.done ? "d" : "") + '"><input type="checkbox" data-act="sub" data-id="' + t.id + '" data-sid="' + s.id + '"' + (s.done ? " checked" : "") + '>' + esc(s.title) + '</label>').join("") + '</div>' : "") +
+        '</div><div class="acts"><button class="ghost sm" data-act="edit" data-id="' + t.id + '">ویرایش</button></div></div>';
+    }).join("");
+    return '<section class="card"><h2><span><span class="dot" style="background:' + p.color + '"></span> ' + esc(p.name) + '</span>' +
+      '<span class="row"><button class="ghost sm" data-act="closeProject">‹ همه‌ی پروژه‌ها</button><button class="sm" data-act="newInProject" data-id="' + p.id + '">کار جدید برای این پروژه</button></span></h2>' +
+      '<div class="bar"><div style="width:' + pr + '%;background:' + p.color + '"></div></div><p class="muted">پیشرفت: ' + pr + '٪ (کارهای یک‌بار و زیرکارها)</p></section>' +
+      '<section class="card">' + (rows || '<p class="empty">هنوز کاری در این پروژه نیست.</p>') + '</section>';
+  }
+  let h = '<section class="card"><h2>پروژه‌ها و اهداف</h2>' +
+    '<div class="row"><input id="pName" class="grow" placeholder="نام پروژه یا هدف (مثلاً آمادگی کنکور ریاضی)">' +
+    '<select id="pColor">' + colorOpts + '</select><button data-act="addProject">افزودن پروژه</button></div></section>';
+  h += '<section class="card">';
+  if (!state.projects.length) h += '<p class="empty">هنوز پروژه‌ای ندارید. یک هدف بزرگ بسازید و کارهایش را زیرش بگذارید.</p>';
+  state.projects.forEach(p => {
+    const pr = projectProgress(p.id);
+    const open = state.tasks.filter(t => t.projectId === p.id && t.kind === "once" && !isDone(t, t.date)).length;
+    h += '<div class="proj" style="border-right-color:' + p.color + '"><div class="row" style="justify-content:space-between"><b>' + esc(p.name) + '</b><span class="muted">' + pr + '٪ · ' + open + ' کار باز</span></div>' +
+      '<div class="bar"><div style="width:' + pr + '%;background:' + p.color + '"></div></div>' +
+      '<div class="acts"><button class="sm" data-act="openProject" data-id="' + p.id + '">باز کردن</button><button class="sm danger" data-act="delProject" data-id="' + p.id + '">حذف پروژه</button></div></div>';
+  });
+  return h + '</section>';
+}
+
+function viewAnalytics() {
+  const today = todayYmd();
+  const g = gameStats();
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = addDays(today, -i), items = dayItems(d);
+    days.push({ d: d, done: items.filter(x => isDone(x.t, d)).length, focus: dayFocus(d) });
+  }
+  const maxDone = Math.max(1, ...days.map(x => x.done));
+  const maxFocus = Math.max(1, ...days.map(x => x.focus));
+  const chart = (key, max, color, label) => '<div><div class="muted">' + label + '</div><div class="hbar">' +
+    days.map(x => '<div class="col"><span>' + x[key] + '</span><div class="fill" style="height:' + Math.round(x[key] / max * 100) + '%;background:' + color + '"></div><span>' + jDay(x.d) + '</span></div>').join("") +
+    '</div></div>';
+
+  let tot = 0, dn = 0;
+  for (let i = 0; i < 30; i++) {
+    const d = addDays(today, -i);
+    dayItems(d).forEach(x => { tot++; if (isDone(x.t, d)) dn++; });
+  }
+  const rate = tot ? Math.round(dn / tot * 100) : 0;
+
+  const hours = {};
+  state.tasks.forEach(t => Object.keys(t.doneAt || {}).forEach(d => {
+    const h = parseInt(t.doneAt[d].split(":")[0], 10); hours[h] = (hours[h] || 0) + 1;
+  }));
+  let bestH = null;
+  Object.keys(hours).forEach(h => { if (bestH === null || hours[h] > hours[bestH]) bestH = h; });
+  const bestTxt = bestH === null ? "هنوز داده‌ای نیست" : pad(bestH) + ":00 تا " + pad((+bestH + 1) % 24) + ":00";
+
+  const postponed = state.tasks.reduce((a, t) => a + (t.postponed || 0), 0);
+  const sessions = state.focus.length;
+
+  let heat = "";
+  for (let i = 27; i >= 0; i--) {
+    const d = addDays(today, -i), items = dayItems(d);
+    const ratio = items.length ? items.filter(x => isDone(x.t, d)).length / items.length : -1;
+    const cls = ratio < 0 ? "" : ratio === 1 ? "h3" : ratio >= 0.5 ? "h2" : ratio > 0 ? "h1" : "";
+    heat += '<div class="' + cls + '" title="' + jFull(d) + '">' + jDay(d) + '</div>';
+  }
+
+  const sum = [0,0,0,0,0,0,0], cnt = [0,0,0,0,0,0,0];
+  Object.keys(state.journal).forEach(d => {
+    const j = state.journal[d];
+    if (j && j.energy) { const w = parseYmd(d).getDay(); sum[w] += j.energy; cnt[w]++; }
+  });
+  const energyHtml = ORDER_SAT.map(w => '<div class="badge">' + FA_WEEK[w] + ': ' + (cnt[w] ? (sum[w] / cnt[w]).toFixed(1) + ' ⚡' : "—") + '</div>').join("");
+
+  return '' +
+  '<section class="card"><h2>امتیاز و سطح</h2>' +
+    '<div class="kv"><span>سطح ' + g.level + ' — ' + g.xp + ' امتیاز</span><span>🔥 ' + g.streak + ' روز پیاپی</span></div>' +
+    '<div class="bar"><div style="width:' + g.into + '%;background:var(--purple)"></div></div>' +
+    '<p class="muted">هر کار: بالا ۳۰، متوسط ۲۰، پایین ۱۰ امتیاز. روز کامل ۲۰ امتیاز جایزه دارد.</p>' +
+    '<div class="badges" style="margin-top:8px">' + badgesList(g).map(b => '<span class="badge ' + (b.ok ? "on" : "") + '">' + (b.ok ? "✓ " : "") + b.t + '</span>').join("") + '</div>' +
+  '</section>' +
+  '<div class="two"><section class="card">' +
+    '<h2>۷ روز اخیر</h2>' + chart("done", maxDone, "var(--ok)", "کارهای انجام‌شده") + chart("focus", maxFocus, "var(--accent)", "دقیقه‌ی تمرکز") +
+  '</section><section class="card">' +
+    '<h2>خلاصه‌ی ۳۰ روز</h2>' +
+    '<div class="kv"><span>نرخ انجام کارها</span><b>' + rate + '٪</b>' +
+    '<span>ساعت پربازده‌ی تو</span><b>' + bestTxt + '</b>' +
+    '<span>دفعات عقب‌انداختن</span><b>' + postponed + '</b>' +
+    '<span>جلسات تمرکز کامل</span><b>' + sessions + '</b></div>' +
+    '<p class="muted" style="margin-top:8px">اگر «دفعات عقب‌انداختن» بالاست، کارها را کوچک‌تر کنید یا زیرکار بسازید.</p>' +
+  '</section></div>' +
+  '<div class="two"><section class="card"><h2>نقشه‌ی ۴ هفته (هر خانه یک روز)</h2>' +
+    '<div class="heat">' + heat + '</div><p class="muted" style="margin-top:6px">سبز پررنگ = همه کارها، سبز کم‌رنگ = بیشتر از نصف، خاکستری = کم‌تر یا بدون کار.</p>' +
+  '</section><section class="card"><h2>انرژی در روزهای هفته</h2><div class="badges">' + energyHtml + '</div>' +
+    '<p class="muted" style="margin-top:8px">از یادداشت انرژی روزانه (در تب امروز) محاسبه می‌شود تا بفهمید کدام روز سخت‌تر است.</p>' +
+  '</section></div>';
+}
+
+let shiftStart = null;
+const FA_WEEK_SHORT = ["ی","د","س","چ","پ","ج","ش"];
+const SHIFT_COLORS = { yellow:["#facc15","#1c1917"], black:["#1f2937","#ffffff"], grey:["#a8a29e","#ffffff"], blue:["#60a5fa","#0b1d3a"], green:["#34d399","#052e1a"], pink:["#f472b6","#3b0a22"] };
+const SHIFT_COLOR_NAMES = { yellow:"زرد", black:"مشکی", grey:"خاکستری", blue:"آبی", green:"سبز", pink:"صورتی" };
+const presetCode = p => p.code || p.name.charAt(0);
+const presetColor = p => SHIFT_COLORS[p.color] ? p.color : "yellow";
+function cellHtml(v, rowId, d) {
+  let st = "", txt = "";
+  if (v === "off") { st = "background:transparent;color:var(--muted)"; txt = "—"; }
+  else if (v && presetById(v)) {
+    const p = presetById(v), c = SHIFT_COLORS[presetColor(p)];
+    st = "background:" + c[0] + ";color:" + c[1]; txt = esc(presetCode(p));
+  }
+  const items = itemsOf(rowId, d);
+  const done = items.filter(i => i.done).length;
+  if (!txt && items.length) { txt = done + "/" + items.length; st += (st ? ";" : "") + "font-size:11px"; }
+  const tip = items.map(i => (i.done ? "✓ " : "• ") + i.text).join("\n") || "برنامه‌نویسی این روز";
+  return '<div class="sg-cell' + (items.length ? " has-note" : "") + '" data-act="cell" data-row="' + rowId + '" data-d="' + d + '" style="' + st + '" title="' + esc(tip) + '">' + txt + '</div>';
+}
+function cycleCell(map, d) {
+  const order = [""].concat(state.shiftPresets.map(p => p.id), ["off"]);
+  const i = order.indexOf(map[d] || "");
+  const nxt = order[(i < 0 ? 0 : i + 1) % order.length];
+  if (nxt) map[d] = nxt; else delete map[d];
+}
+function viewShifts() {
+  const start = shiftStart || addDays(todayYmd(), -3);
+  const days = []; for (let i = 0; i < 31; i++) days.push(addDays(start, i));
+  const today = todayYmd();
+  const head = '<div class="sg-row sg-head"><div class="sg-name muted">خط / واحد</div>' + days.map(d => {
+    const wd = parseYmd(d).getDay();
+    return '<div class="sg-day' + (wd === 5 ? " fri" : "") + '"><span' + (d === today ? ' class="now"' : "") + '>' + toJalali(d).d + '</span><small>' + FA_WEEK_SHORT[wd] + '</small></div>';
+  }).join("") + '</div>';
+  const lines = [{ id: "me", name: "شیفت من", shifts: state.shifts, me: true }]
+    .concat(state.shiftRows.map(r => ({ id: r.id, name: r.name, shifts: r.shifts || {}, me: false })));
+  const body = lines.map(r => '<div class="sg-row"><div class="sg-name">' + esc(r.name) +
+    (r.me ? "" : ' <button class="danger sm" data-act="delRow" data-id="' + r.id + '">×</button>') + '</div>' +
+    days.map(d => cellHtml(r.shifts[d], r.id, d)).join("") + '</div>').join("");
+
+  let h = '<section class="card"><h2><span>برنامه‌ی شیفت · ' + jFull(start) + ' تا ' + jFull(days[30]) + '</span>' +
+    '<span class="row"><button class="ghost sm" data-act="shiftPrev">‹ ۷ روز قبل</button><button class="ghost sm" data-act="shiftToday">امروز</button><button class="ghost sm" data-act="shiftNext">۷ روز بعد ›</button></span></h2>' +
+    '<p class="muted">روی هر خانه بزنید تا شیفت انتخاب شود. ترتیب: خالی ← شیفت‌ها ← استراحت ← خالی. ستون‌های پنجشنبه و جمعه قرمز هستند.</p>' +
+    '<div class="sg-wrap">' + head + body + '</div></section>';
+
+  const chips = state.shiftPresets.length ? state.shiftPresets.map(p => {
+    const c = SHIFT_COLORS[presetColor(p)];
+    return '<span class="sg-chip" style="background:' + c[0] + '!important;color:' + c[1] + '!important">' + esc(presetCode(p)) + '</span> ' + esc(p.name) + ' ' + p.start + '–' + p.end +
+      ' <button class="danger sm" data-act="delPreset" data-id="' + p.id + '">×</button><br>';
+  }).join("") : '<p class="empty">هنوز شیفتی تعریف نشده.</p>';
+  h += '<div class="two"><section class="card"><h2>تعریف شیفت‌ها</h2>' + chips +
+    '<div class="row" style="margin-top:10px"><input id="spName" class="grow" placeholder="نام (مثلاً صبح)">' +
+    '<input id="spCode" style="width:64px" placeholder="کد" maxlength="4"><input type="time" id="spStart" value="06:00"><input type="time" id="spEnd" value="14:00">' +
+    '<select id="spColor">' + Object.keys(SHIFT_COLORS).map(k => '<option value="' + k + '">' + SHIFT_COLOR_NAMES[k] + '</option>').join("") + '</select>' +
+    '<button data-act="addPreset">افزودن شیفت</button></div></section>' +
+    '<section class="card"><h2>خطوط بیشتر</h2><p class="muted">برای همکاران یا واحدهای دیگر، یک خط جدا بسازید. هر خط برنامه‌ی جدا دارد.</p>' +
+    '<div class="row"><input id="rowName" class="grow" placeholder="نام خط (مثلاً جراحی زنان)"><button data-act="addRow">افزودن خط</button></div></section></div>';
+
+  const cyc = state.shiftCycle;
+  h += '<section class="card"><h2>ساخت برنامه‌ی چرخشی (برای «شیفت من»)</h2>' +
+    '<div class="row"><div class="grow"><label class="muted">از تاریخ</label><input type="date" id="rStart" value="' + todayYmd() + '"></div>' +
+    '<div class="grow"><label class="muted">چند روز</label><input type="number" id="rDays" value="28" min="1" max="365"></div></div>' +
+    '<div class="row" style="margin-top:10px"><select id="rPick" class="grow"><option value="off">روز استراحت</option>' +
+      state.shiftPresets.map(p => '<option value="' + p.id + '">' + esc(p.name) + '</option>').join("") + '</select>' +
+      '<button class="ghost sm" data-act="rAdd">+ به چرخه</button><button class="ghost sm" data-act="rClear">پاک کردن چرخه</button></div>' +
+    '<div class="row" style="margin-top:8px">' + (cyc.length ? cyc.map((v, i) => '<span class="tag">' + (i + 1) + '. ' + esc(cycleLabel(v)) + '</span>').join("") : '<p class="empty">چرخه خالی است.</p>') + '</div>' +
+    '<div class="row" style="margin-top:10px"><button data-act="rBuild">ساخت برنامه</button></div></section>';
+  return h;
+}
+
+let finMonth = null;
+const FIN_CATS = ["خوراک","حمل‌ونقل","قبض و اجاره","خرید","سلامت","تفریح","آموزش","درآمد کار","سایر"];
+const addMonth = (ym, n) => { const dt = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1); return dt.getFullYear() + "-" + pad(dt.getMonth() + 1); };
+const fmtMoney = n => Math.round(n).toLocaleString("en-US");
+
+function viewFinance() {
+  const fin = state.finance;
+  const m = finMonth || selected.slice(0, 7);
+  const entries = fin.entries.filter(e => e.date.slice(0, 7) === m).sort((a, b) => b.date.localeCompare(a.date));
+  const inc = entries.filter(e => e.type === "income").reduce((a, e) => a + e.amount, 0);
+  const exp = entries.filter(e => e.type === "expense").reduce((a, e) => a + e.amount, 0);
+  const bal = inc - exp;
+  const jm = toJalali(m + "-01");
+  const byCat = {};
+  entries.filter(e => e.type === "expense").forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + e.amount; });
+  const cats = Object.keys(byCat).sort((a, b) => byCat[b] - byCat[a]);
+  const cur = esc(fin.currency);
+
+  const catRows = cats.length ? cats.map(c => {
+    const b = fin.budgets[c] || 0;
+    const pct = b ? Math.min(100, Math.round(byCat[c] / b * 100)) : Math.round(byCat[c] / Math.max(1, exp) * 100);
+    const over = b && byCat[c] > b;
+    return '<div style="margin-bottom:8px"><div class="row" style="justify-content:space-between;font-size:13px"><span>' + esc(c) + '</span>' +
+      '<span class="muted">' + fmtMoney(byCat[c]) + (b ? ' / ' + fmtMoney(b) : '') + ' ' + cur + (over ? ' <span class="tag bad">بیشتر از بودجه</span>' : '') + '</span></div>' +
+      '<div class="bar"><div style="width:' + pct + '%;background:' + (over ? "var(--bad)" : "linear-gradient(90deg,var(--ok),var(--sky))") + '"></div></div></div>';
+  }).join("") : '<p class="empty">هزینه‌ای در این ماه ثبت نشده.</p>';
+
+  const budgetInputs = FIN_CATS.map(c =>
+    '<div class="row" style="align-items:center"><span style="flex:1 1 110px;font-size:13px">' + esc(c) + '</span>' +
+    '<input type="number" min="0" step="1000" style="width:130px" value="' + (fin.budgets[c] || "") + '" placeholder="بدون بودجه" data-act="finBudget" data-cat="' + esc(c) + '"></div>').join("");
+
+  const list = entries.length ? entries.map(e =>
+    '<div class="task" style="align-items:center"><div class="info"><div class="ttl">' + esc(e.category) + (e.note ? ' <span class="muted">· ' + esc(e.note) + '</span>' : '') +
+    '</div><div class="meta">' + jFull(e.date) + '</div></div>' +
+    '<b style="color:' + (e.type === "income" ? "var(--ok)" : "var(--bad)") + '">' + (e.type === "income" ? "+" : "−") + fmtMoney(e.amount) + '</b>' +
+    '<button class="danger sm" data-act="finDel" data-id="' + e.id + '">×</button></div>').join("")
+    : '<p class="empty">در این ماه تراکنشی نیست.</p>';
+
+  return '' +
+  '<section class="card"><h2><span>مدیریت مالی · ' + FA_MONTHS[jm.m - 1] + ' ' + jm.y + '</span>' +
+    '<span class="row"><button class="ghost sm" data-act="finPrev">‹ ماه قبل</button><button class="ghost sm" data-act="finNow">این ماه</button><button class="ghost sm" data-act="finNext">ماه بعد ›</button></span></h2>' +
+    '<div class="stats">' +
+      '<div><b>' + fmtMoney(inc) + '</b><span>درآمد ' + cur + '</span></div>' +
+      '<div><b>' + fmtMoney(exp) + '</b><span>هزینه ' + cur + '</span></div>' +
+      '<div style="background:' + (bal >= 0 ? "linear-gradient(135deg,rgba(16,185,129,.55),rgba(20,184,166,.45))" : "linear-gradient(135deg,rgba(244,63,94,.55),rgba(236,72,153,.45))") + '"><b>' + fmtMoney(bal) + '</b><span>مانده ' + cur + '</span></div>' +
+    '</div>' +
+    '<div class="row" style="justify-content:flex-end"><span class="muted">واحد پول:</span><input value="' + cur + '" style="width:120px" data-act="finCur"></div>' +
+  '</section>' +
+  '<div class="two"><div style="display:grid;gap:16px;align-content:start">' +
+    '<section class="card"><h2>ثبت تراکنش</h2>' +
+      '<div class="row"><select id="fnType"><option value="expense">هزینه</option><option value="income">درآمد</option></select>' +
+      '<input type="number" id="fnAmt" min="0" step="1000" placeholder="مبلغ" class="grow">' +
+      '<select id="fnCat" class="grow">' + FIN_CATS.map(c => '<option>' + esc(c) + '</option>').join("") + '</select></div>' +
+      '<div class="row" style="margin-top:8px"><input type="date" id="fnDate" value="' + selected + '" class="grow">' +
+      '<input id="fnNote" placeholder="توضیح (اختیاری)" class="grow"><button data-act="finAdd">ثبت</button></div>' +
+    '</section>' +
+    '<section class="card"><h2>تراکنش‌های این ماه</h2>' + list + '</section>' +
+  '</div><div style="display:grid;gap:16px;align-content:start">' +
+    '<section class="card"><h2>هزینه‌ها به تفکیک دسته</h2>' + catRows + '</section>' +
+    '<section class="card"><h2>بودجه‌ی ماهانه</h2><p class="muted">اگر بودجه تعیین کنید، نوار هر دسته نسبت به آن نشان داده می‌شود.</p>' +
+      '<div style="display:grid;gap:8px">' + budgetInputs + '</div></section>' +
+  '</div></div>';
+}
+
+function viewSettings() {
+  const S = state.settings;
+  return '<section class="card"><h2>تنظیمات برنامه</h2>' +
+    '<div class="row"><div class="grow"><label class="muted">شروع روز کاری</label><input type="time" id="sStart" value="' + S.dayStart + '"></div>' +
+    '<div class="grow"><label class="muted">پایان روز کاری</label><input type="time" id="sEnd" value="' + S.dayEnd + '"></div></div>' +
+    '<div class="row" style="margin-top:8px"><div class="grow"><label class="muted">ظرفیت کاری روزانه (ساعت)</label><input type="number" id="sCap" min="1" max="16" step="0.5" value="' + S.capacity + '"></div>' +
+    '<div class="grow"><label class="muted">استراحت بین کارها (دقیقه)</label><input type="number" id="sBreak" min="0" max="60" step="5" value="' + S.breakMin + '"></div></div>' +
+    '<div class="row" style="margin-top:8px"><div class="grow"><label class="muted">یادآوری پیش‌فرض</label><select id="sRemind">' +
+      REMIND_OPTS.map(o => '<option value="' + o[0] + '"' + (S.defaultRemind == o[0] ? " selected" : "") + '>' + o[1] + '</option>').join("") + '</select></div></div>' +
+    '<div class="row" style="margin-top:8px"><div class="grow"><label class="muted">ساعت یادآوری کارهای تیک‌نخورده</label><input type="time" id="sUndone" value="' + (S.undoneTime || "20:00") + '"></div></div>' +
+    '<div class="row" style="margin-top:12px"><button data-act="saveSettings">ذخیره تنظیمات</button></div></section>' +
+  '<section class="card"><h2>انتقال داده (لپ‌تاپ ↔ آیفون)</h2>' +
+    '<p class="muted">فایل پشتیبان را از لپ‌تاپ بگیرید، با AirDrop یا ایمیل به آیفون بفرستید، و در همین برنامه «وارد کردن» را بزنید.</p>' +
+    '<div class="row"><button data-act="exportJson">دریافت فایل پشتیبان</button><button class="ghost" data-act="importJson">وارد کردن فایل پشتیبان</button>' +
+    '<button class="ghost" data-act="exportIcs">فایل تقویم (آلارم آیفون)</button></div></section>' +
+  '<section class="card"><h2>همگام‌سازی ابری (لپ‌تاپ ↔ آیفون)</h2>' +
+    '<p class="muted">داده‌ها در یک Gist خصوصی گیت‌هاب ذخیره می‌شوند. توکن فقط در همین دستگاه می‌ماند و داخل فایل پشتیبان نمی‌رود.</p>' +
+    '<div class="row"><div class="grow"><label class="muted">توکن گیت‌هاب (فقط Gists: read/write)</label><input type="password" id="ghTok" placeholder="github_pat_…" value=""></div></div>' +
+    '<div class="row" style="margin-top:8px"><div class="grow"><label class="muted">شناسه‌ی Gist (اگر از دستگاه اول دارید)</label><input id="ghGist" placeholder="خالی بگذارید تا ساخته شود" value="' + esc((ghCfg() || {}).gist || "") + '"></div></div>' +
+    '<div class="row" style="margin-top:12px"><button data-act="ghConnect">اتصال و همگام‌سازی</button><button class="ghost" data-act="ghPull">دریافت از ابر</button><button class="ghost" data-act="ghPushNow">ارسال به ابر</button></div>' +
+    (syncUrl() ? '<p class="muted" style="margin-top:10px">آدرس تقویم برای آیفون (تنظیمات ← تقویم ← حساب ← افزودن تقویم ← اشتراک):<br><span style="word-break:break-all;font-size:12px">' + esc(syncUrl()) + '</span></p>' : '') +
+    '</section>' +
+  '<section class="card"><h2>خطرناک</h2><button class="danger" data-act="resetAll">پاک کردن همه‌ی داده‌ها</button></section>';
+}
+
+function renderTop() {
+  const g = gameStats();
+  document.getElementById("gamebar").innerHTML =
+    '<span>سطح ' + g.level + '</span><span class="xpbar"><div style="width:' + g.into + '%"></div></span><span>' + g.xp + ' امتیاز</span><span>🔥 ' + g.streak + '</span>';
+}
+
+function renderView() {
+  renderTop();
+  const view = document.getElementById("view");
+  gardenPrefix = tab === "today" ? gardenDayHtml(selected) : (tab === "analytics" ? gardenYearHtml() : "");
+  const map = { today: viewToday, week: viewWeek, projects: viewProjects, shifts: viewShifts, analytics: viewAnalytics, finance: viewFinance, settings: viewSettings };
+  view.innerHTML = gardenPrefix + map[tab]();
+  if (tab === "today") { paintTimer(); }
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+}
+
+// ================= modal =================
+function openModal(t, presetDate, presetProject) {
+  editId = t ? t.id : null;
+  const S = state.settings;
+  document.getElementById("mHead").textContent = t ? "ویرایش کار" : "کار یا تکرار جدید";
+  document.getElementById("mTitle").value = t ? t.title : "";
+  document.getElementById("mKind").value = t ? t.kind : "once";
+  document.getElementById("mDate").value = t ? t.date : (presetDate || selected);
+  document.getElementById("mTime").value = t ? (t.time || "") : "";
+  document.getElementById("mDur").value = t ? durOf(t) : 30;
+  document.getElementById("mPrio").value = t ? String(t.priority) : "2";
+  document.getElementById("mRemind").value = String(t ? t.remind : S.defaultRemind);
+  const sel = document.getElementById("mProject");
+  sel.innerHTML = '<option value="">بدون پروژه</option>' + state.projects.map(p =>
+    '<option value="' + p.id + '">' + esc(p.name) + '</option>').join("");
+  sel.value = t ? (t.projectId || "") : (presetProject || "");
+  document.getElementById("mSubs").value = t ? (t.subtasks || []).map(s => s.title).join("\n") : "";
+  document.getElementById("mNotes").value = t ? (t.notes || "") : "";
+  document.getElementById("modal").classList.add("open");
+  setTimeout(() => document.getElementById("mTitle").focus(), 50);
+}
+function closeModal() { document.getElementById("modal").classList.remove("open"); editId = null; }
+
+function saveModal() {
+  const title = document.getElementById("mTitle").value.trim();
+  if (!title) { alert("عنوان کار را بنویسید."); return; }
+  const subs = document.getElementById("mSubs").value.split("\n").map(s => s.trim()).filter(Boolean);
+  const existing = editId ? state.tasks.find(x => x.id === editId) : null;
+  const data = {
+    title: title,
+    kind: document.getElementById("mKind").value,
+    date: document.getElementById("mDate").value || selected,
+    time: document.getElementById("mTime").value || "",
+    duration: Math.max(5, parseInt(document.getElementById("mDur").value, 10) || 30),
+    priority: parseInt(document.getElementById("mPrio").value, 10),
+    remind: parseInt(document.getElementById("mRemind").value, 10),
+    projectId: document.getElementById("mProject").value || null,
+    notes: document.getElementById("mNotes").value,
+    subtasks: subs.map((s, i) => {
+      const old = existing && (existing.subtasks || []).find(o => o.title === s);
+      return { id: (old && old.id) || ("s" + Date.now().toString(36) + i), title: s, done: !!(old && old.done) };
+    })
+  };
+  if (existing) {
+    Object.assign(existing, data);
+  } else {
+    state.tasks.push(Object.assign({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      doneOn: [], doneAt: {}, plan: {}, postponed: 0
+    }, data));
+  }
+  save();
+  closeModal();
+  renderView();
+}
+
+// ================= timer =================
+function paintTimer() {
+  const el = document.getElementById("timerDisplay");
+  const m = document.getElementById("timerMode");
+  if (el) el.textContent = pad(Math.floor(T.left / 60)) + ":" + pad(T.left % 60);
+  if (m) m.textContent = (T.mode === "focus" ? "جلسه‌ی تمرکز" : "استراحت") + (T.run ? "" : " (متوقف)");
+}
+function stopTimer() { if (T.run) { clearInterval(T.run); T.run = null; } }
+function finishPhase() {
+  stopTimer();
+  if (T.mode === "focus") {
+    if (T.taskId) state.focus.push({ date: todayYmd(), taskId: T.taskId, min: 25 });
+    save();
+    T.mode = "break"; T.left = 5 * 60;
+    alert("۲۵ دقیقه تمام! ۵ دقیقه استراحت کن.");
+  } else {
+    T.mode = "focus"; T.left = 25 * 60;
+    alert("استراحت تمام شد. جلسه‌ی بعد؟");
+  }
+  renderView();
+}
+function startTimer() {
+  if (T.run) return;
+  T.run = setInterval(() => {
+    T.left--;
+    if (T.left <= 0) { finishPhase(); return; }
+    paintTimer();
+  }, 1000);
+  paintTimer();
+}
+function resetTimer() { stopTimer(); T.mode = "focus"; T.left = 25 * 60; paintTimer(); }
+
+// ================= actions =================
+function setSelected(d) { selected = d; renderView(); }
+function goTab(name) { tab = name; projectView = null; renderView(); }
+
+function handleAct(act, el) {
+  const id = el.dataset.id;
+  const t = id ? state.tasks.find(x => x.id === id) : null;
+  switch (act) {
+    case "prev": return setSelected(addDays(selected, -1));
+    case "next": return setSelected(addDays(selected, 1));
+    case "today": return setSelected(todayYmd());
+    case "prevWeek": return setSelected(addDays(selected, -7));
+    case "nextWeek": return setSelected(addDays(selected, 7));
+    case "thisWeek": return setSelected(todayYmd());
+    case "quick": {
+      const inp = document.getElementById("qTitle");
+      const title = inp ? inp.value.trim() : "";
+      if (!title) return;
+      state.tasks.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: title,
+        kind: "once", date: selected, time: "", duration: 30, priority: 2, remind: state.settings.defaultRemind,
+        projectId: null, notes: "", subtasks: [], doneOn: [], doneAt: {}, plan: {}, postponed: 0 });
+      save(); return renderView();
+    }
+    case "newtask": return openModal(null, selected, null);
+    case "newInProject": return openModal(null, selected, el.dataset.id);
+    case "edit": return t && openModal(t);
+    case "delete":
+      if (t && confirm("«" + t.title + "» حذف شود؟")) {
+        state.tasks = state.tasks.filter(x => x.id !== id); save();
+      }
+      break;
+    case "bring":
+      if (t) { t.date = selected; t.postponed = (t.postponed || 0) + 1; save(); }
+      break;
+    case "energy": case "mood": {
+      const j = state.journal[selected] || (state.journal[selected] = { energy: 0, mood: 0, note: "" });
+      const v = parseInt(el.dataset.v, 10);
+      j[act] = (j[act] === v) ? 0 : v; save();
+      break;
+    }
+    case "autoplan": {
+      const r = autoPlan(selected);
+      alert(r.placed + " کار زمان گرفت." +
+        (r.overCap ? "\n" + r.overCap + " کار چون از ظرفیت روز بیشتر می‌شد، به فردا رفت (در تنظیمات ظرفیت را بالا ببر)." : "") +
+        (r.noRoom ? "\n" + r.noRoom + " کار جای خالی پیدا نکرد." : ""));
+      break;
+    }
+    case "autoday": { const r = autoPlan(el.dataset.d); alert(r.placed + " کار زمان گرفت."); selected = el.dataset.d; break; }
+    case "clearplan": clearPlan(selected); break;
+    case "focusTask":
+      T.taskId = id; tab = "today"; selected = todayYmd(); resetTimer(); break;
+    case "tStart": startTimer(); return;
+    case "tPause": stopTimer(); paintTimer(); return;
+    case "tReset": resetTimer(); return;
+    case "addProject": {
+      const name = (document.getElementById("pName") || {}).value;
+      if (!name || !name.trim()) return alert("نام پروژه را بنویسید.");
+      state.projects.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        name: name.trim(), color: document.getElementById("pColor").value });
+      save(); break;
+    }
+    case "openProject": projectView = id; break;
+    case "closeProject": projectView = null; break;
+    case "delProject": {
+      const p = state.projects.find(x => x.id === id);
+      if (p && confirm("پروژه «" + p.name + "» حذف شود؟ کارهایش باقی می‌مانند.")) {
+        state.projects = state.projects.filter(x => x.id !== id);
+        state.tasks.forEach(x => { if (x.projectId === id) x.projectId = null; });
+        save();
+      }
+      break;
+    }
+    case "saveSettings": {
+      const S = state.settings;
+      S.dayStart = document.getElementById("sStart").value || "08:00";
+      S.dayEnd = document.getElementById("sEnd").value || "22:00";
+      S.capacity = Math.max(1, parseFloat(document.getElementById("sCap").value) || 6);
+      S.breakMin = Math.max(0, parseInt(document.getElementById("sBreak").value, 10) || 0);
+      S.defaultRemind = parseInt(document.getElementById("sRemind").value, 10);
+      S.undoneTime = document.getElementById("sUndone").value || "20:00";
+      save(); alert("تنظیمات ذخیره شد.");
+      break;
+    }
+    case "exportJson": {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      downloadBlob(blob, "barnameh-backup.json"); break;
+    }
+    case "importJson": document.getElementById("importFile").click(); return;
+    case "addPreset": {
+      const name = (document.getElementById("spName").value || "").trim();
+      const st = document.getElementById("spStart").value, en = document.getElementById("spEnd").value;
+      if (!name || !st || !en) return alert("نام و ساعت شروع و پایان شیفت را وارد کنید.");
+      const code = (document.getElementById("spCode").value || "").trim() || name.charAt(0);
+      state.shiftPresets.push({ id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name, start: st, end: en, code: code, color: document.getElementById("spColor").value });
+      save(); break;
+    }
+    case "delPreset": {
+      const pid = el.dataset.id;
+      state.shiftPresets = state.shiftPresets.filter(p => p.id !== pid);
+      Object.keys(state.shifts).forEach(d => { if (state.shifts[d] === pid) delete state.shifts[d]; });
+      state.shiftRows.forEach(r => Object.keys(r.shifts).forEach(d => { if (r.shifts[d] === pid) delete r.shifts[d]; }));
+      state.shiftCycle = state.shiftCycle.filter(v => v !== pid);
+      save(); break;
+    }
+    case "rAdd": {
+      const v = document.getElementById("rPick").value;
+      if (v) { state.shiftCycle.push(v); save(); }
+      break;
+    }
+    case "rClear": state.shiftCycle = []; save(); break;
+    case "cell": return openCell(el.dataset.row, el.dataset.d);
+    case "addRow": {
+      const nm = (document.getElementById("rowName").value || "").trim();
+      if (!nm) return alert("نام خط را بنویسید.");
+      state.shiftRows.push({ id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: nm, shifts: {} });
+      save(); break;
+    }
+    case "delRow": {
+      if (confirm("این خط حذف شود؟")) { state.shiftRows = state.shiftRows.filter(r => r.id !== el.dataset.id); save(); }
+      break;
+    }
+    case "shiftPrev": shiftStart = addDays(shiftStart || addDays(todayYmd(), -3), -7); break;
+    case "shiftNext": shiftStart = addDays(shiftStart || addDays(todayYmd(), -3), 7); break;
+    case "shiftToday": shiftStart = null; break;
+    case "rBuild": {
+      const start = document.getElementById("rStart").value || todayYmd();
+      const n = Math.min(365, Math.max(1, parseInt(document.getElementById("rDays").value, 10) || 28));
+      if (!state.shiftCycle.length) return alert("اول الگوی چرخه را بسازید.");
+      for (let i = 0; i < n; i++) state.shifts[addDays(start, i)] = state.shiftCycle[i % state.shiftCycle.length];
+      save(); alert(n + " روز از " + jFull(start) + " ساخته شد.");
+      break;
+    }
+    case "finAdd": {
+      const amt = parseFloat(document.getElementById("fnAmt").value);
+      if (!amt || amt <= 0) return alert("مبلغ را درست وارد کنید.");
+      state.finance.entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        type: document.getElementById("fnType").value, amount: amt,
+        category: document.getElementById("fnCat").value,
+        date: document.getElementById("fnDate").value || selected,
+        note: (document.getElementById("fnNote").value || "").trim() });
+      save(); break;
+    }
+    case "finDel":
+      if (confirm("این تراکنش حذف شود؟")) { state.finance.entries = state.finance.entries.filter(x => x.id !== id); save(); }
+      break;
+    case "finPrev": finMonth = addMonth(finMonth || selected.slice(0, 7), -1); break;
+    case "finNext": finMonth = addMonth(finMonth || selected.slice(0, 7), 1); break;
+    case "finNow": finMonth = null; break;
+    case "cAdd": {
+      const inp = document.getElementById("cNewItem");
+      const txt = (inp.value || "").trim();
+      if (!txt || !cellCtx) return;
+      const arr = itemsOf(cellCtx.row, cellCtx.d);
+      arr.push({ id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: txt, done: false });
+      setItems(cellCtx.row, cellCtx.d, arr);
+      inp.value = ""; renderCellItems(); inp.focus(); break;
+    }
+    case "cDel": {
+      if (!cellCtx) return;
+      const arr = itemsOf(cellCtx.row, cellCtx.d);
+      arr.splice(parseInt(el.dataset.i, 10), 1);
+      setItems(cellCtx.row, cellCtx.d, arr); renderCellItems(); break;
+    }
+    case "exportIcs": exportIcs(); return;
+    case "askNotif": askNotifPermission(); return;
+    case "ghConnect": {
+      const tok = (document.getElementById("ghTok").value || "").trim() || ((ghCfg() || {}).token || "");
+      const gist = (document.getElementById("ghGist").value || "").trim();
+      if (!tok) { alert("توکن گیت‌هاب را وارد کنید."); return; }
+      ghSaveCfg({ token: tok, gist: gist, owner: (ghCfg() || {}).owner || "" });
+      const job = gist ? ghPull(true) : ghPush();
+      job.then(() => { alert("همگام‌سازی انجام شد."); renderView(); })
+         .catch(() => alert("اتصال انجام نشد. توکن یا شناسه‌ی Gist را بررسی کنید."));
+      return;
+    }
+    case "ghPull": ghPull(true).then(() => { alert("داده‌ها از ابر دریافت شد."); renderView(); }).catch(() => alert("دریافت از ابر انجام نشد.")); return;
+    case "ghPushNow": ghPush().then(() => { alert("داده‌ها به ابر فرستاده شد."); renderView(); }).catch(() => alert("ارسال به ابر انجام نشد.")); return;
+    case "resetAll":
+      if (confirm("همه‌ی کارها و پروژه‌ها پاک شوند؟ این کار برگشت ندارد.")) {
+        state = defaults(); save();
+      }
+      break;
+    default: return;
+  }
+  renderView();
+}
+
+function downloadBlob(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ================= calendar export (iPhone alarms) =================
+function esc2(s) { return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }
+function buildIcs() {
+  const today = todayYmd();
+  const open = state.tasks.filter(t => t.kind !== "once" || !isDone(t, t.date));
+  const shiftDates = Object.keys(state.shifts).filter(d => presetById(state.shifts[d]));
+  if (!open.length && !shiftDates.length && !undoneFor(today).length) return null;
+  const n = new Date();
+  const stamp = n.getUTCFullYear() + pad(n.getUTCMonth()+1) + pad(n.getUTCDate()) + "T" + pad(n.getUTCHours()) + pad(n.getUTCMinutes()) + pad(n.getUTCSeconds()) + "Z";
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DailyPlanner//FA//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  open.forEach(t => {
+    const date = t.kind === "once" ? t.date : (t.date < today ? t.date : t.date);
+    const time = (t.kind === "once" ? effTime(t, t.date) : t.time) || "08:00";
+    const p = date.split("-");
+    const start = p[0] + p[1] + p[2] + "T" + time.replace(":", "") + "00";
+    const end = p[0] + p[1] + p[2] + "T" + fromMin(toMin(time) + durOf(t)).replace(":", "") + "00";
+    const rule = t.kind === "daily" ? "FREQ=DAILY"
+      : t.kind === "weekdays" ? "FREQ=WEEKLY;BYDAY=SU,MO,TU,WE,TH"
+      : t.kind === "weekly" ? "FREQ=WEEKLY" : "";
+    const desc = (t.subtasks || []).map(s => (s.done ? "✓ " : "- ") + s.title).join("\n") + (t.notes ? "\n" + t.notes : "");
+    lines.push("BEGIN:VEVENT", "UID:" + t.id + "@daily-planner", "DTSTAMP:" + stamp, "DTSTART:" + start, "DTEND:" + end, "SUMMARY:" + esc2(t.title));
+    if (desc) lines.push("DESCRIPTION:" + esc2(desc));
+    if (rule) lines.push("RRULE:" + rule);
+    lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc2(t.title), "TRIGGER:-PT" + (t.remind || 0) + "M", "END:VALARM", "END:VEVENT");
+  });
+  shiftDates.forEach(d => {
+    const p = presetById(state.shifts[d]);
+    const s = toMin(p.start), e = toMin(p.end);
+    const endDate = e > s ? d : addDays(d, 1);
+    const a = d.split("-"), b = endDate.split("-");
+    lines.push("BEGIN:VEVENT", "UID:shift-" + d + "-" + p.id + "@daily-planner", "DTSTAMP:" + stamp,
+      "DTSTART:" + a[0] + a[1] + a[2] + "T" + p.start.replace(":", "") + "00",
+      "DTEND:" + b[0] + b[1] + b[2] + "T" + p.end.replace(":", "") + "00",
+      "SUMMARY:" + esc2("شیفت: " + p.name), "BEGIN:VALARM", "ACTION:DISPLAY",
+      "DESCRIPTION:" + esc2("شیفت " + p.name + " — یک ساعت دیگر"), "TRIGGER:-PT60M", "END:VALARM", "END:VEVENT");
+  });
+  // undone checklist items → alarms at the chosen reminder time (today + next 30 days)
+  const remTime = state.settings.undoneTime || "20:00";
+  for (let k = 0; k <= 30; k++) {
+    const d = addDays(today, k);
+    undoneFor(d).forEach((x, i) => {
+      const p = d.split("-");
+      const start = p[0] + p[1] + p[2] + "T" + remTime.replace(":", "") + "00";
+      const end = p[0] + p[1] + p[2] + "T" + fromMin(toMin(remTime) + 15).replace(":", "") + "00";
+      const id = "undone-" + d + "-" + x.row + "-" + i;
+      lines.push("BEGIN:VEVENT", "UID:" + id + "@daily-planner", "DTSTAMP:" + stamp, "DTSTART:" + start, "DTEND:" + end,
+        "SUMMARY:" + esc2("انجام نشده: " + (x.row === "me" ? "" : "[" + x.rowName + "] ") + x.text),
+        "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc2(x.text), "TRIGGER:-PT0M", "END:VALARM", "END:VEVENT");
+    });
+  }
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n");
+}
+function exportIcs() {
+  const txt = buildIcs();
+  if (!txt) { alert("کار یا شیفتی برای خروجی نیست."); return; }
+  downloadBlob(new Blob([txt], { type: "text/calendar" }), "barnameh.ics");
+  alert("فایل barnameh.ics ساخته شد. روی آیفون بازش کنید و «افزودن به تقویم» را بزنید.\nاگر قبلاً فایل قدیمی را وارد کرده‌اید، آیتم‌های قدیمی را از تقویم حذف کنید.");
+}
+
+// ================= events =================
+document.addEventListener("click", e => {
+  const tb = e.target.closest("#tabs [data-tab]");
+  if (tb) { goTab(tb.dataset.tab); return; }
+  const dayEl = e.target.closest("[data-day]");
+  if (dayEl && !e.target.closest("[data-act]")) { selected = dayEl.dataset.day; tab = "today"; renderView(); return; }
+  const el = e.target.closest("[data-act]");
+  if (!el || el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT") return;
+  handleAct(el.dataset.act, el);
+});
+
+document.addEventListener("change", e => {
+  const el = e.target;
+  const act = el.dataset && el.dataset.act;
+  if (!act) return;
+  if (act === "toggle") {
+    const t = state.tasks.find(x => x.id === el.dataset.id);
+    if (t) setDone(t, el.dataset.d, el.checked);
+    renderView();
+  } else if (act === "sub") {
+    const t = state.tasks.find(x => x.id === el.dataset.id);
+    const s = t && (t.subtasks || []).find(x => x.id === el.dataset.sid);
+    if (s) { s.done = el.checked; save(); }
+    renderView();
+  } else if (act === "note") {
+    const j = state.journal[selected] || (state.journal[selected] = { energy: 0, mood: 0, note: "" });
+    j.note = el.value; save();
+  } else if (act === "cTog") {
+    if (!cellCtx) return;
+    const arr = itemsOf(cellCtx.row, cellCtx.d);
+    const it = arr[parseInt(el.dataset.i, 10)];
+    if (it) { it.done = el.checked; setItems(cellCtx.row, cellCtx.d, arr); }
+    renderCellItems(); renderView();
+  } else if (act === "nItem") {
+    const arr = itemsOf("me", el.dataset.d);
+    const it = arr[parseInt(el.dataset.i, 10)];
+    if (it) { it.done = el.checked; setItems("me", el.dataset.d, arr); }
+    renderView();
+  } else if (act === "shiftDay") {
+    const d = el.dataset.d;
+    if (el.value) state.shifts[d] = el.value; else delete state.shifts[d];
+    save(); renderView();
+  } else if (act === "finBudget") {
+    const v = parseFloat(el.value);
+    if (v > 0) state.finance.budgets[el.dataset.cat] = v; else delete state.finance.budgets[el.dataset.cat];
+    save(); renderView();
+  } else if (act === "finCur") {
+    state.finance.currency = el.value.trim() || "تومان"; save(); renderView();
+  } else if (act === "tsel") {
+    T.taskId = el.value;
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id === "qTitle") {
+    e.preventDefault();
+    handleAct("quick", e.target);
+  }
+});
+
+document.getElementById("mSave").onclick = saveModal;
+document.getElementById("cNewItem").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); handleAct("cAdd", e.target); }
+});
+document.getElementById("mCancel").onclick = closeModal;
+document.getElementById("modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+document.getElementById("cSave").onclick = saveCell;
+document.getElementById("cCancel").onclick = closeCell;
+document.getElementById("cellModal").addEventListener("click", e => { if (e.target.id === "cellModal") closeCell(); });
+
+document.getElementById("importFile").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || !Array.isArray(data.tasks)) throw new Error("bad");
+      if (!confirm("داده‌های فعلی با فایل پشتیبان جایگزین شوند؟")) return;
+      state = normalize(data); save(); renderView();
+      alert("داده‌ها وارد شدند.");
+    } catch (err) { alert("فایل پشتیبان معتبر نیست."); }
+    e.target.value = "";
+  };
+  reader.readAsText(f);
+});
+
+// midnight rollover
+let lastToday = todayYmd();
+setInterval(() => {
+  const t = todayYmd();
+  if (t !== lastToday) {
+    if (selected === lastToday) selected = t;
+    lastToday = t;
+    renderView();
+  }
+}, 60000);
+
+renderView();
+ghPull(false).then(ch => { if (ch) renderView(); }).catch(() => {});
+checkUndoneReminder();
+setInterval(checkUndoneReminder, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { checkUndoneReminder(); ghPull(false).then(ch => { if (ch) renderView(); }).catch(() => {}); } });
+})();
+</script>
+</body>
+</html>
