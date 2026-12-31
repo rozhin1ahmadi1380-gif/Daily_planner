@@ -821,11 +821,11 @@ function gardenDayHtml(d) {
   const g = dayGoal(d);
   if (!g.total) return "";
   const full = g.pct === 100;
-  return '<section class="card"><h2><span>درخت امروز</span><span class="muted" style="font-size:13px">' + g.done + ' از ' + g.total + ' کار</span></h2>' +
-    '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
-    '<svg viewBox="0 0 120 120" width="120" height="120" aria-label="پیشرفت درخت">' + treeSvg(g.pct, 60, 112, 1) + '</svg>' +
-    '<div style="flex:1;min-width:160px"><div class="bar" style="height:12px"><div style="width:' + g.pct + '%;background:linear-gradient(90deg,#16a34a,#84cc16)"></div></div>' +
-    '<p style="margin:8px 0 0">' + (full ? "🌳 درخت امروز کامل شد! همه‌ی کارها انجام شد." : "با هر کار تیک‌خورده، درخت سبزتر می‌شود. " + g.pct + '٪ کامل است.') + '</p></div></div></section>';
+  return '<section class="card cmp mini tiny"><h2><span>درخت امروز</span><span class="muted" style="font-size:11px">' + g.done + ' از ' + g.total + ' کار</span></h2>' +
+    '<div style="display:flex;align-items:center;gap:8px">' +
+    '<svg viewBox="0 0 120 120" width="48" height="48" aria-label="پیشرفت درخت" style="flex:0 0 auto">' + treeSvg(g.pct, 60, 112, 1) + '</svg>' +
+    '<div style="flex:1;min-width:0"><div class="bar" style="height:6px;margin:2px 0"><div style="width:' + g.pct + '%;background:linear-gradient(90deg,#16a34a,#84cc16)"></div></div>' +
+    '<p style="margin:2px 0 0;font-size:11px">' + (full ? "🌳 درخت امروز کامل شد!" : "با هر کار تیک‌خورده، درخت سبزتر می‌شود. " + g.pct + '٪ کامل است.') + '</p></div></div></section>';
 }
 function gardenYearHtml() {
   const n = perfectDaysThisYear();
