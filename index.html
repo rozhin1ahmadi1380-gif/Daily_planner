@@ -1143,16 +1143,6 @@ function viewShifts() {
     '<div class="row" style="margin-top:8px"><button data-act="newtask">کار یا تکرار جدید</button></div></details>';
 
   const cyc = state.shiftCycle;
-  h += '<details class="fold"><summary>🔁 ساخت برنامه‌ی چرخشی (برای «شیفت من»)</summary><section class="card"><h2>ساخت برنامه‌ی چرخشی (برای «شیفت من»)</h2>' +
-    '<div class="row"><div class="grow"><label class="muted">از تاریخ</label><input type="text" id="rStart" class="jdate" value="' + jStr(todayYmd()) + '"></div>' +
-    '<div class="grow"><label class="muted">چند روز</label><input type="number" id="rDays" value="28" min="1" max="365"></div></div>' +
-    '<div class="row" style="margin-top:10px"><select id="rPick" class="grow"><option value="off">روز استراحت</option>' +
-      state.shiftPresets.map(p => '<option value="' + p.id + '">' + esc(p.name) + '</option>').join("") + '</select>' +
-      '<button class="ghost sm" data-act="rAdd">+ به چرخه</button><button class="ghost sm" data-act="rClear">پاک کردن چرخه</button></div>' +
-    '<p class="muted" style="margin:8px 0 0;font-size:12px">یا کدهای شیفت را تیک بزن (می‌توانی ترکیب کنی):</p>' +
-    '<div class="cc-wrap">' + CODE_SHIFTS.map(c => '<label class="cc"><input type="checkbox" id="rc_' + c.code + '"> ' + c.code + ' · ' + c.name + '</label>').join("") + '</div>' +
-    '<div class="row" style="margin-top:8px">' + (cyc.length ? cyc.map((v, i) => '<span class="tag">' + (i + 1) + '. ' + esc(cycleLabel(v)) + '</span>').join("") : '<p class="empty">چرخه خالی است.</p>') + '</div>' +
-    '<div class="row" style="margin-top:10px"><button data-act="rBuild">ساخت برنامه</button></div></section></details>';
   return h;
 }
 
