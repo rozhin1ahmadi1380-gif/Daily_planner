@@ -397,7 +397,8 @@ function defaults() {
            settings:{ dayStart:"08:00", dayEnd:"22:00", capacity:6, breakMin:10, defaultRemind:15 } };
 }
 function curMonthYm() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
-function finMonthNow() { return finMonth || selected.slice(0, 7); }
+// finance month is independent of the day selected in other tabs; default = current month
+function finMonthNow() { return finMonth || todayYmd().slice(0, 7); }
 function finShopping(f) {
   const arr = Array.isArray((f || {}).shopping) ? f.shopping : [];
   return arr.map(x => Object.assign({}, x, { month: x.month || (x.date || "").slice(0, 7) || curMonthYm() }));
@@ -1306,7 +1307,7 @@ const fmtMoney = n => Math.round(n).toLocaleString("en-US");
 
 function viewFinance() {
   const fin = state.finance;
-  const m = finMonth || selected.slice(0, 7);
+  const m = finMonthNow();
   const entries = fin.entries.filter(e => e.date.slice(0, 7) === m).sort((a, b) => b.date.localeCompare(a.date));
   const inc = entries.filter(e => e.type === "income").reduce((a, e) => a + e.amount, 0);
   const exp = entries.filter(e => e.type === "expense").reduce((a, e) => a + e.amount, 0);
@@ -1810,8 +1811,8 @@ function handleAct(act, el) {
         save();
       }
       break;
-    case "finPrev": finMonth = addMonth(finMonth || selected.slice(0, 7), -1); break;
-    case "finNext": finMonth = addMonth(finMonth || selected.slice(0, 7), 1); break;
+    case "finPrev": finMonth = addMonth(finMonthNow(), -1); break;
+    case "finNext": finMonth = addMonth(finMonthNow(), 1); break;
     case "finNow": finMonth = null; break;
     case "cAdd": {
       const inp = document.getElementById("cNewItem");
