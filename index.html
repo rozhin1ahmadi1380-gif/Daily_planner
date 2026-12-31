@@ -1152,7 +1152,7 @@ function viewShifts() {
     '<input type="time" id="bkStart" style="width:104px"><input type="time" id="bkEnd" style="width:104px">' +
     '<button data-act="blockAdd">ثبت بازه</button></div>';
 
-  h += '<details class="fold"><summary>🗓️ برنامه‌ریزی روز ' + jFull(selected) + '</summary>' +
+  h += '<details class="fold plan-fold"' + (planOpen ? ' open' : '') + '><summary>🗓️ برنامه‌ریزی روز ' + jFull(selected) + '</summary>' +
     '<div class="row" style="margin-bottom:8px"><label class="muted">روز</label><input type="text" class="jdate" value="' + jStr(selected) + '" data-act="planDay"></div>' +
     timeBar + planRows +
     '<div class="row" style="margin-top:8px"><button data-act="newtask">کار یا تکرار جدید</button></div></details>';
@@ -1349,6 +1349,11 @@ document.addEventListener("input", e => {
   }
 });
 
+// remember whether the day-planner section is open across re-renders
+let planOpen = false;
+document.addEventListener("toggle", e => {
+  if (e.target && e.target.classList && e.target.classList.contains("plan-fold")) planOpen = e.target.open;
+}, true);
 function renderView() {
   renderTop();
   const view = document.getElementById("view");
