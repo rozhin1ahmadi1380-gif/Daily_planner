@@ -209,6 +209,20 @@ button.on{background:linear-gradient(135deg,rgba(139,92,246,.8),rgba(236,72,153,
 .sg-day em{display:block;font-style:normal;font-size:9px;line-height:1.2;white-space:nowrap}
 .sg-sum{font-size:12px;margin:4px 0 0;color:var(--muted)}
 .sg-cell.has-note{box-shadow:inset 0 0 0 2px var(--purple)}
+/* compact Today cards: plan + energy/mood */
+.cmp{padding:10px 12px!important}
+.cmp h2{font-size:13px;margin:0 0 6px}
+.cmp .row{gap:4px}
+.cmp .stats{gap:6px;margin-bottom:6px}
+.cmp .stats div{padding:4px 2px;border-radius:10px}
+.cmp .stats b{font-size:14px}
+.cmp .stats span{font-size:10px}
+.cmp .bar{height:6px;margin:4px 0}
+.cmp .sub-h{font-size:11px;margin:8px 0 4px}
+.cmp .mood button,.cmp .energy button{font-size:13px;padding:2px 7px}
+.cmp textarea{min-height:36px;font-size:13px;padding:6px 8px;margin-top:6px!important}
+.cmp .task{padding:6px 8px;margin-bottom:4px}
+.cmp .empty{font-size:12px;margin:4px 0}
 </style>
 </head>
 <body>
@@ -939,7 +953,7 @@ function viewToday() {
       '<button data-act="quick">افزودن</button><button class="ghost" data-act="newtask">فرم کامل</button></div>' +
   '</section>' +
   '<div class="two"><div style="display:grid;gap:14px">' +
-    '<section class="card">' +
+    '<section class="card cmp">' +
       '<h2><span>برنامه‌ی این روز</span><span class="row">' +
         '<button class="sm" data-act="autoplan">چینش هوشمند</button>' +
         '<button class="ghost sm" data-act="clearplan">پاک کردن زمان‌ها</button></span></h2>' +
@@ -952,7 +966,7 @@ function viewToday() {
       '<div class="sub-h">زمان‌دار</div>' + (timed.length ? timed.map(x => rowHtml(x.t, d, x.time)).join("") : '<p class="empty">کار زمان‌داری نیست. با «چینش هوشمند» زمان بگیرید.</p>') +
       '<div class="sub-h">بدون زمان</div>' + (untimed.length ? untimed.map(x => rowHtml(x.t, d, "")).join("") : '<p class="empty">همه کارها زمان دارند.</p>') +
     '</section>' +
-    '<section class="card c-sun"><h2>انرژی و حال امروز</h2>' + energy + mood +
+    '<section class="card c-sun cmp"><h2>انرژی و حال امروز</h2>' + energy + mood +
       '<textarea data-act="note" placeholder="یادداشت کوتاه: چه چیزی خوب یا سخت بود؟" style="margin-top:8px">' + esc(jr.note) + '</textarea></section>' +
   '</div><div style="display:grid;gap:14px;align-content:start">' +
     '<section class="card c-pink"><h2>۳ کار مهم امروز</h2>' + mitHtml + '</section>' +
