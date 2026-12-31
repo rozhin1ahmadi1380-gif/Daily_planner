@@ -1208,11 +1208,14 @@ function viewShifts() {
   const busyMin = planItems.reduce((a, x) => a + durOf(x.t), 0);
   const untimedCount = planItems.filter(x => !x.time).length;
   const busyPct = Math.round(Math.min(busyMin, 1440) / 1440 * 100);
+  // one distinct colour per task of the day (same colour in the ring and in the list)
+  const SPENT_COLORS = ["#8b5cf6", "#14b8a6", "#f59e0b", "#ef4444", "#3b82f6", "#ec4899", "#22c55e", "#f97316", "#06b6d4", "#a855f7", "#84cc16", "#e11d48"];
+  const colorOfTask = i => SPENT_COLORS[i % SPENT_COLORS.length];
   const RING_R = 80, ringC = 2 * Math.PI * RING_R;
   const arcSegs = timedDay.map(x => {
     const st = Math.min(1440, toMin(x.time)), du = Math.max(0, Math.min(1440 - st, durOf(x.t)));
     const len = du / 1440 * ringC, off = -(st / 1440) * ringC;
-    return '<circle cx="100" cy="100" r="' + RING_R + '" fill="none" stroke="url(#tgGrad)" stroke-width="22" stroke-dasharray="' + len.toFixed(2) + ' ' + (ringC - len).toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '"><title>' + esc(x.t.title) + ' ' + x.time + '</title></circle>';
+    return '<circle cx="100" cy="100" r="' + RING_R + '" fill="none" stroke="' + colorOfTask(planItems.indexOf(x)) + '" stroke-width="22" stroke-dasharray="' + len.toFixed(2) + ' ' + (ringC - len).toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '"><title>' + esc(x.t.title) + ' ' + x.time + '</title></circle>';
   }).join("");
   const dial = '<svg viewBox="0 0 200 200" width="200" height="200" style="display:block;margin:0 auto;max-width:100%">' +
     '<defs><linearGradient id="tgGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs>' +
@@ -1225,8 +1228,9 @@ function viewShifts() {
     '<text x="100" y="116" text-anchor="middle" font-size="13" fill="#6b21a8">' + busyPct + '٪ از ۲۴ ساعت</text></svg>';
   // what the time was spent on: every task of the day with its start time and length
   const durText = mn => (Math.floor(mn / 60) ? Math.floor(mn / 60) + ' ساعت' : '') + (mn % 60 ? (Math.floor(mn / 60) ? ' و ' : '') + (mn % 60) + ' دقیقه' : '');
-  const spentList = planItems.length ? '<div style="margin-top:10px">' + planItems.map(x =>
+  const spentList = planItems.length ? '<div style="margin-top:10px">' + planItems.map((x, i) =>
     '<div class="row" style="justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;margin-bottom:4px;border-radius:10px;background:rgba(255,255,255,.35);font-size:13px">' +
+    '<span style="width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:' + colorOfTask(i) + '"></span>' +
     '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.t.title) + '</span>' +
     '<span class="muted" style="white-space:nowrap">' + (x.time || "بدون ساعت") + '</span>' +
     '<b style="white-space:nowrap">' + durText(durOf(x.t)) + '</b></div>').join("") + '</div>' : '';
