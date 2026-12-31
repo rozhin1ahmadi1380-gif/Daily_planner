@@ -1053,10 +1053,10 @@ const presetCode = p => p.code || p.name.charAt(0);
 const presetColor = p => SHIFT_COLORS[p.color] ? p.color : "yellow";
 const CODE_SHIFTS = [
   { code: "M", name: "صبح", color: "yellow" },
-  { code: "E", name: "عصر", color: "tusi" },
+  { code: "E", name: "عصر", color: "grey" },
   { code: "N", name: "شب", color: "black" },
   { code: "OM", name: "انکال صبح", color: "yellow" },
-  { code: "OE", name: "انکال عصر", color: "tusi" },
+  { code: "OE", name: "انکال عصر", color: "grey" },
   { code: "ON", name: "انکال شب", color: "black" }
 ];
 // "code:M+E" -> [M, E]. Legacy "code:MN" = M+N and "code:ME" = M+E.
