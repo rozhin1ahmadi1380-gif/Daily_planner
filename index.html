@@ -1579,7 +1579,12 @@ function handleAct(act, el) {
         category: item.category || FIN_CATS[0], date: payDate, note: "خرید: " + item.title });
       item.done = true; item.entryId = eid; item.paidOn = payDate; item.paidAmount = amt;
       item.paidTime = new Date().toTimeString().slice(0, 5);
-      save(); break;
+      save();
+      if (confirm("✅ هزینه ثبت شد.\nآیا مایل به حذف این خرید از لیست هستید؟\n(«بله» = حذف از لیست، «خیر» = نگه‌داشتن در خریدهای انجام‌شده)")) {
+        state.finance.shopping = state.finance.shopping.filter(x => x.id !== id);
+        save();
+      }
+      break;
     }
     case "shopDel":
       if (confirm("این مورد از لیست خرید حذف شود؟")) {
