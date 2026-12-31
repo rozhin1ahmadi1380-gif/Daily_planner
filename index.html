@@ -1048,9 +1048,9 @@ const CODE_SHIFTS = [
   { code: "N", name: "شب", color: "black" },
   { code: "MN", name: "صبح + شب", color: "green" },
   { code: "ME", name: "صبح + عصر", color: "pink" },
-  { code: "OM", name: "انکال صبح", color: "grey" },
-  { code: "OE", name: "انکال عصر", color: "grey" },
-  { code: "ON", name: "انکال شب", color: "grey" }
+  { code: "OM", name: "انکال صبح", color: "yellow" },
+  { code: "OE", name: "انکال عصر", color: "blue" },
+  { code: "ON", name: "انکال شب", color: "black" }
 ];
 const codeShiftOf = v => (typeof v === "string" && v.indexOf("code:") === 0) ? (CODE_SHIFTS.find(c => c.code === v.slice(5)) || null) : null;
 function cellHtml(v, rowId, d) {
