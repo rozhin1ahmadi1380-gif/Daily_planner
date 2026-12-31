@@ -1061,9 +1061,12 @@ function cycleCell(map, d) {
   const nxt = order[(i < 0 ? 0 : i + 1) % order.length];
   if (nxt) map[d] = nxt; else delete map[d];
 }
+function shMonthStart(ymdStr) { return addDays(ymdStr, -(toJalali(ymdStr).d - 1)); }
+function shMonthLen(start) { let n = 1; while (n < 31 && toJalali(addDays(start, n)).d !== 1) n++; return n; }
 function viewShifts() {
-  const start = shiftStart || addDays(todayYmd(), -3);
-  const days = []; for (let i = 0; i < 31; i++) days.push(addDays(start, i));
+  const start = shMonthStart(shiftStart || todayYmd());
+  const N = shMonthLen(start);
+  const days = []; for (let i = 0; i < N; i++) days.push(addDays(start, i));
   const today = todayYmd();
   const head = '<div class="sg-row sg-head"><div class="sg-name muted">خط / واحد</div>' + days.map(d => {
     const wd = parseYmd(d).getDay();
@@ -1075,8 +1078,8 @@ function viewShifts() {
     (r.me ? "" : ' <button class="danger sm" data-act="delRow" data-id="' + r.id + '">×</button>') + '</div>' +
     days.map(d => cellHtml(r.shifts[d], r.id, d)).join("") + '</div>').join("");
 
-  let h = '<section class="card"><h2><span>برنامه‌ی شیفت · ' + jFull(start) + ' تا ' + jFull(days[30]) + '</span>' +
-    '<span class="row"><button class="ghost sm" data-act="shiftPrev">‹ ۷ روز قبل</button><button class="ghost sm" data-act="shiftToday">امروز</button><button class="ghost sm" data-act="shiftNext">۷ روز بعد ›</button></span></h2>' +
+  let h = '<section class="card"><h2><span>برنامه‌ی شیفت · ' + jFull(start) + ' تا ' + jFull(days[days.length - 1]) + '</span>' +
+    '<span class="row"><button class="ghost sm" data-act="shiftPrev">‹ ماه قبل</button><button class="ghost sm" data-act="shiftToday">امروز</button><button class="ghost sm" data-act="shiftNext">ماه بعد ›</button></span></h2>' +
     '<p class="muted">روی هر خانه بزنید تا شیفت انتخاب شود. ترتیب: خالی ← شیفت‌ها ← استراحت ← خالی. ستون‌های پنجشنبه و جمعه قرمز هستند.</p>' +
     '<div class="sg-wrap">' + head + body + '</div></section>';
 
@@ -1512,8 +1515,8 @@ function handleAct(act, el) {
       if (confirm("این خط حذف شود؟")) { state.shiftRows = state.shiftRows.filter(r => r.id !== el.dataset.id); save(); }
       break;
     }
-    case "shiftPrev": shiftStart = addDays(shiftStart || addDays(todayYmd(), -3), -7); break;
-    case "shiftNext": shiftStart = addDays(shiftStart || addDays(todayYmd(), -3), 7); break;
+    case "shiftPrev": shiftStart = shMonthStart(addDays(shMonthStart(shiftStart || todayYmd()), -1)); break;
+    case "shiftNext": { const cur = shMonthStart(shiftStart || todayYmd()); shiftStart = addDays(cur, shMonthLen(cur)); break; }
     case "shiftToday": shiftStart = null; break;
     case "rBuild": {
       const start = jalaliToYmd(document.getElementById("rStart").value) || todayYmd();
