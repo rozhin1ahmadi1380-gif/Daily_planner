@@ -1046,8 +1046,8 @@ const CODE_SHIFTS = [
   { code: "M", name: "صبح", color: "yellow" },
   { code: "E", name: "عصر", color: "blue" },
   { code: "N", name: "شب", color: "black" },
-  { code: "MN", name: "صبح + شب", color: "green" },
-  { code: "ME", name: "صبح + عصر", color: "pink" },
+  { code: "MN", name: "صبح + شب", color: "yellow", color2: "black" },
+  { code: "ME", name: "صبح + عصر", color: "yellow", color2: "blue" },
   { code: "OM", name: "انکال صبح", color: "yellow" },
   { code: "OE", name: "انکال عصر", color: "blue" },
   { code: "ON", name: "انکال شب", color: "black" }
@@ -1058,7 +1058,9 @@ function cellHtml(v, rowId, d) {
   if (v === "off") { st = "background:transparent;color:var(--muted)"; txt = "—"; }
   else if (codeShiftOf(v)) {
     const cs = codeShiftOf(v), k = SHIFT_COLORS[cs.color];
-    st = "background:" + k[0] + ";color:" + k[1]; txt = esc(cs.code);
+    if (cs.color2) st = "background:linear-gradient(135deg," + k[0] + " 50%," + SHIFT_COLORS[cs.color2][0] + " 50%);color:#fff;text-shadow:0 0 3px rgba(0,0,0,.75)";
+    else st = "background:" + k[0] + ";color:" + k[1];
+    txt = esc(cs.code);
   }
   else if (v && presetById(v)) {
     const p = presetById(v), c = SHIFT_COLORS[presetColor(p)];
