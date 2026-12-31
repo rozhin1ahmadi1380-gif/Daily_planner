@@ -1303,7 +1303,8 @@ function viewShifts() {
     '<span style="width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:' + colorOfTask(i) + '"></span>' +
     '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.t.title) + '</span>' +
     '<span class="muted" style="white-space:nowrap">' + (x.time || "بدون ساعت") + '</span>' +
-    '<b style="white-space:nowrap">' + durText(durOf(x.t)) + '</b></div>').join("") + '</div>' : '';
+    '<b style="white-space:nowrap">' + durText(durOf(x.t)) + '</b>' +
+    '<button class="danger sm" data-act="delete" data-id="' + x.t.id + '" title="حذف">×</button></div>').join("") + '</div>' : '';
   const timeCard = '<section class="card"><h2><span>⏱️ زمان صرف‌شده · ' + jFull(selected) + '</span></h2>' +
     dial +
     (() => {
@@ -1318,10 +1319,6 @@ function viewShifts() {
     '<input type="time" id="bkStart" style="width:104px"><input type="time" id="bkEnd" style="width:104px">' +
     '<button data-act="blockAdd">ثبت بازه</button></div>';
 
-  h += '<details class="fold plan-fold"' + (planOpen ? ' open' : '') + '><summary>🗓️ برنامه‌ریزی روز ' + jFull(selected) + '</summary>' +
-    '<div class="row" style="margin-bottom:8px"><label class="muted">روز</label><input type="text" class="jdate" value="' + jStr(selected) + '" data-act="planDay"></div>' +
-    planRows +
-    '</details>';
 
   h += timeCard;
   // own box for adding things, so they never mix with the day's list
