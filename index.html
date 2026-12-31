@@ -1230,7 +1230,8 @@ function viewShifts() {
   const planItems = dayItems(selected).sort((x, y) => (x.time || "99:99").localeCompare(y.time || "99:99") || x.t.priority - y.t.priority);
   const planRows = planItems.length ? planItems.map(x =>
     '<div class="wi ' + (isDone(x.t, selected) ? "done" : "") + '"><input type="checkbox" data-act="toggle" data-id="' + x.t.id + '" data-d="' + selected + '"' + (isDone(x.t, selected) ? " checked" : "") + '>' +
-    '<span class="lbl" data-act="edit" data-id="' + x.t.id + '">' + esc(x.t.title) + '</span><span class="t">' + (x.time || "—") + '</span></div>').join("")
+    '<span class="lbl" data-act="edit" data-id="' + x.t.id + '">' + esc(x.t.title) + '</span><span class="t">' + (x.time || "—") + '</span>' +
+    '<button class="danger sm" data-act="delete" data-id="' + x.t.id + '" title="حذف">×</button></div>').join("")
     : '<p class="muted">برای این روز کاری ثبت نشده.</p>';
   // time blocks of this day: circle (24h dial) + total time spent; entry form stays in the planner
   const timedDay = planItems.filter(x => x.time);
@@ -1630,7 +1631,7 @@ function handleAct(act, el) {
     case "newInProject": return openModal(null, selected, el.dataset.id);
     case "edit": return t && openModal(t);
     case "delete":
-      if (t && confirm("«" + t.title + "» حذف شود؟")) {
+      if (t && confirm(t.kind === "once" ? "«" + t.title + "» حذف شود؟" : "«" + t.title + "» یک کار تکرارشونده است. همه‌ی تکرارهایش حذف شود؟")) {
         state.tasks = state.tasks.filter(x => x.id !== id); save();
       }
       break;
