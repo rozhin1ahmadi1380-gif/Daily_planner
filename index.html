@@ -293,6 +293,7 @@ button.on{background:linear-gradient(135deg,rgba(139,92,246,.8),rgba(236,72,153,
   <h2 id="dHead" style="margin:0 0 6px;color:var(--accent);font-size:16px">علامت‌گذاری روز</h2>
   <div class="cc" style="margin-top:8px"><input type="checkbox" id="dHoliday"><span>🔴 روز تعطیل است</span></div>
   <div class="cc" style="margin-top:6px"><input type="checkbox" id="dImportant"><span>⭐ روز مهم است</span></div>
+  <div class="cc" style="margin-top:6px"><input type="checkbox" id="dPeriod"><span>🩸 روز پریود</span></div>
   <label>یادداشت</label>
   <textarea id="dNote" rows="3" placeholder="مثلاً: تولد مادر، امتحان، تعطیلی رسمی..."></textarea>
   <div class="row" style="margin-top:12px"><button id="dSave" class="grow">ذخیره</button><button class="ghost" id="dCancel">انصراف</button></div>
@@ -698,6 +699,17 @@ function saveCell() {
   closeCell(); renderView();
 }
 
+// count of marked period days in the shown Jalali month and in the Jalali year
+function periodCount(startYmd) {
+  const jm = toJalali(startYmd), marks = state.dayMarks || {};
+  let month = 0, year = 0;
+  Object.keys(marks).forEach(k => {
+    if (!marks[k] || !marks[k].period) return;
+    const j = toJalali(k);
+    if (j.y === jm.y) { year++; if (j.m === jm.m) month++; }
+  });
+  return { month: month, year: year };
+}
 // ---- day marks: holiday / important day / note (set by tapping a day in the shift grid) ----
 let dayCtx = null;
 function dayMark(d) { return (state.dayMarks || {})[d] || null; }
@@ -706,6 +718,7 @@ function dayMarkText(m) {
   const parts = [];
   if (m.holiday) parts.push("روز تعطیل");
   if (m.important) parts.push("روز مهم");
+  if (m.period) parts.push("روز پریود");
   if (m.note) parts.push(m.note);
   return parts.join(" · ");
 }
@@ -715,6 +728,7 @@ function openDayMark(d) {
   document.getElementById("dHead").textContent = "علامت‌گذاری · " + FA_WEEK[parseYmd(d).getDay()] + " " + jFull(d);
   document.getElementById("dHoliday").checked = !!m.holiday;
   document.getElementById("dImportant").checked = !!m.important;
+  document.getElementById("dPeriod").checked = !!m.period;
   document.getElementById("dNote").value = m.note || "";
   document.getElementById("dayModal").classList.add("open");
 }
@@ -724,8 +738,9 @@ function saveDayMark() {
   state.dayMarks = state.dayMarks || {};
   const hol = document.getElementById("dHoliday").checked;
   const imp = document.getElementById("dImportant").checked;
+  const per = document.getElementById("dPeriod").checked;
   const note = document.getElementById("dNote").value.trim();
-  if (hol || imp || note) state.dayMarks[dayCtx] = { holiday: hol, important: imp, note: note };
+  if (hol || imp || per || note) state.dayMarks[dayCtx] = { holiday: hol, important: imp, period: per, note: note };
   else delete state.dayMarks[dayCtx];
   save(); closeDayMark(); renderView();
 }
@@ -1160,7 +1175,7 @@ function viewShifts() {
     const wd = parseYmd(d).getDay();
     const mk = dayMark(d);
     const cls = (d === today ? ' class="now"' : (mk && mk.holiday ? ' class="hol"' : ""));
-    const marks = mk ? '<em>' + (mk.important ? "⭐" : "") + (mk.note ? "📝" : "") + '</em>' : "";
+    const marks = mk ? '<em>' + (mk.period ? "🩸" : "") + (mk.important ? "⭐" : "") + (mk.note ? "📝" : "") + '</em>' : "";
     return '<div class="sg-day' + (wd === 5 ? " fri" : "") + '" data-act="dayMark" data-d="' + d + '" title="' + esc(dayMarkText(mk) || "علامت‌گذاری روز") + '"><span' + cls + '>' + toJalali(d).d + '</span><small>' + FA_WEEK_SHORT[wd] + '</small>' + marks + '</div>';
   }).join("") + '</div>';
   const lines = [{ id: "me", name: "شیفت من", shifts: state.shifts, me: true }]
@@ -1171,7 +1186,8 @@ function viewShifts() {
 
   let h = '<section class="card"><h2><span>برنامه‌ی شیفت · ' + jFull(start) + ' تا ' + jFull(days[days.length - 1]) + '</span>' +
     '<span class="row"><button class="ghost sm" data-act="shiftPrev">‹ ماه قبل</button><button class="ghost sm" data-act="shiftToday">امروز</button><button class="ghost sm" data-act="shiftNext">ماه بعد ›</button></span></h2>' +
-    '<p class="muted">روی هر خانه بزنید تا شیفت انتخاب شود. ترتیب: خالی ← شیفت‌ها ← استراحت ← خالی. ستون‌های پنجشنبه و جمعه قرمز هستند.</p>' +
+    '<p class="muted">روی هر خانه بزنید تا شیفت انتخاب شود. ترتیب: خالی ← شیفت‌ها ← استراحت ← خالی. ستون‌های پنجشنبه و جمعه قرمز هستند. برای علامت‌گذاری روز، روی شماره‌ی بالای ستون بزنید.</p>' +
+    '<p class="sg-sum">🩸 روزهای پریود این ماه: <b>' + periodCount(start).month + '</b> · امسال: <b>' + periodCount(start).year + '</b></p>' +
     '<div class="sg-wrap">' + head + body + '</div></section>';
 
   const chips = state.shiftPresets.length ? state.shiftPresets.map(p => {
