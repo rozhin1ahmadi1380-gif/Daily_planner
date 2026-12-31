@@ -1320,9 +1320,6 @@ function viewShifts() {
     planRows +
     '</details>';
 
-  // own box for adding things, so they never mix with the day's list
-  h += '<section class="card"><h2><span>➕ ثبت بازه یا کار جدید · ' + jFull(selected) + '</span></h2>' + addRow +
-    '<div class="row"><button data-act="newtask">کار یا تکرار جدید</button></div></section>';
   h += timeCard;
   // day marks: its own box (holiday / important day / note / period) for the selected day
   const selMark = dayMark(selected);
@@ -1332,6 +1329,9 @@ function viewShifts() {
     (dayMarkText(selMark) ? '<p class="sg-sum">' + esc(dayMarkText(selMark)) + '</p>' : '<p class="empty">برای این روز چیزی ثبت نشده.</p>') +
     '</section>';
 
+  // own box for adding things, so they never mix with the day's list
+  h += '<section class="card"><h2><span>➕ ثبت بازه یا کار جدید · ' + jFull(selected) + '</span></h2>' + addRow +
+    '<div class="row"><button data-act="newtask">کار یا تکرار جدید</button></div></section>';
   const cyc = state.shiftCycle;
   return h;
 }
