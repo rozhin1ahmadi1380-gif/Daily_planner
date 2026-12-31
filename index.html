@@ -570,6 +570,7 @@ function shiftBusy(d, brk) {
   return out;
 }
 function shiftLabel(d) {
+  if (codesOf(state.shifts[d]).length) return cycleLabel(state.shifts[d]);
   const a = shiftOn(d);
   if (!a) return "";
   if (a.off) return "استراحت";
@@ -577,7 +578,8 @@ function shiftLabel(d) {
 }
 function shiftSelect(d) {
   const cur = state.shifts[d] || "";
-  return '<select data-act="shiftDay" data-d="' + d + '"><option value="">بدون شیفت</option><option value="off"' + (cur === "off" ? " selected" : "") + '>روز استراحت</option>' +
+  const codeOpt = codesOf(cur).length ? '<option value="' + esc(cur) + '" selected>' + esc(cycleLabel(cur)) + '</option>' : "";
+  return '<select data-act="shiftDay" data-d="' + d + '"><option value="">بدون شیفت</option><option value="off"' + (cur === "off" ? " selected" : "") + '>روز استراحت</option>' + codeOpt +
     state.shiftPresets.map(p => '<option value="' + p.id + '"' + (cur === p.id ? " selected" : "") + '>' + esc(p.name) + ' ' + p.start + '–' + p.end + '</option>').join("") + '</select>';
 }
 function shiftBannerHtml(d) {
