@@ -1149,6 +1149,8 @@ function viewShifts() {
     '<div class="row" style="margin-top:10px"><select id="rPick" class="grow"><option value="off">روز استراحت</option>' +
       state.shiftPresets.map(p => '<option value="' + p.id + '">' + esc(p.name) + '</option>').join("") + '</select>' +
       '<button class="ghost sm" data-act="rAdd">+ به چرخه</button><button class="ghost sm" data-act="rClear">پاک کردن چرخه</button></div>' +
+    '<p class="muted" style="margin:8px 0 0;font-size:12px">یا کدهای شیفت را تیک بزن (می‌توانی ترکیب کنی):</p>' +
+    '<div class="cc-wrap">' + CODE_SHIFTS.map(c => '<label class="cc"><input type="checkbox" id="rc_' + c.code + '"> ' + c.code + ' · ' + c.name + '</label>').join("") + '</div>' +
     '<div class="row" style="margin-top:8px">' + (cyc.length ? cyc.map((v, i) => '<span class="tag">' + (i + 1) + '. ' + esc(cycleLabel(v)) + '</span>').join("") : '<p class="empty">چرخه خالی است.</p>') + '</div>' +
     '<div class="row" style="margin-top:10px"><button data-act="rBuild">ساخت برنامه</button></div></section></details>';
   return h;
@@ -1545,7 +1547,8 @@ function handleAct(act, el) {
       save(); break;
     }
     case "rAdd": {
-      const v = document.getElementById("rPick").value;
+      const pickedR = CODE_SHIFTS.filter(c => { const el = document.getElementById("rc_" + c.code); return el && el.checked; }).map(c => c.code);
+      const v = pickedR.length ? "code:" + pickedR.join("+") : document.getElementById("rPick").value;
       if (v) { state.shiftCycle.push(v); save(); }
       break;
     }
