@@ -1082,17 +1082,11 @@ function viewFinance() {
   const cur = esc(fin.currency);
 
   const catRows = cats.length ? cats.map(c => {
-    const b = fin.budgets[c] || 0;
-    const pct = b ? Math.min(100, Math.round(byCat[c] / b * 100)) : Math.round(byCat[c] / Math.max(1, exp) * 100);
-    const over = b && byCat[c] > b;
+    const pct = Math.round(byCat[c] / Math.max(1, exp) * 100);
     return '<div style="margin-bottom:8px"><div class="row" style="justify-content:space-between;font-size:13px"><span>' + esc(c) + '</span>' +
-      '<span class="muted">' + fmtMoney(byCat[c]) + (b ? ' / ' + fmtMoney(b) : '') + ' ' + cur + (over ? ' <span class="tag bad">بیشتر از بودجه</span>' : '') + '</span></div>' +
-      '<div class="bar"><div style="width:' + pct + '%;background:' + (over ? "var(--bad)" : "linear-gradient(90deg,var(--ok),var(--sky))") + '"></div></div></div>';
+      '<span class="muted">' + fmtMoney(byCat[c]) + ' ' + cur + '</span></div>' +
+      '<div class="bar"><div style="width:' + pct + '%;background:' + "linear-gradient(90deg,var(--ok),var(--sky))" + '"></div></div></div>';
   }).join("") : '<p class="empty">هزینه‌ای در این ماه ثبت نشده.</p>';
-
-  const budgetInputs = FIN_CATS.map(c =>
-    '<div class="row" style="align-items:center"><span style="flex:1 1 110px;font-size:13px">' + esc(c) + '</span>' +
-    '<input type="number" min="0" step="1000" style="width:130px" value="' + (fin.budgets[c] || "") + '" placeholder="بدون بودجه" data-act="finBudget" data-cat="' + esc(c) + '"></div>').join("");
 
   const list = entries.length ? entries.map(e =>
     '<div class="task" style="align-items:center"><div class="info"><div class="ttl">' + esc(e.category) + (e.note ? ' <span class="muted">· ' + esc(e.note) + '</span>' : '') +
@@ -1165,8 +1159,6 @@ function viewFinance() {
     '<section class="card"><h2>تراکنش‌های این ماه</h2>' + list + '</section>' +
   '</div><div style="display:grid;gap:16px;align-content:start">' +
     '<section class="card"><h2>هزینه‌ها به تفکیک دسته</h2>' + catRows + '</section>' +
-    '<section class="card"><h2>بودجه‌ی ماهانه</h2><p class="muted">اگر بودجه تعیین کنید، نوار هر دسته نسبت به آن نشان داده می‌شود.</p>' +
-      '<div style="display:grid;gap:8px">' + budgetInputs + '</div></section>' +
   '</div></div>' + shopSection;
 }
 
