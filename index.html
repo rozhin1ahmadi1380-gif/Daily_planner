@@ -1137,9 +1137,24 @@ function viewShifts() {
     '<div class="wi ' + (isDone(x.t, selected) ? "done" : "") + '"><input type="checkbox" data-act="toggle" data-id="' + x.t.id + '" data-d="' + selected + '"' + (isDone(x.t, selected) ? " checked" : "") + '>' +
     '<span class="lbl" data-act="edit" data-id="' + x.t.id + '">' + esc(x.t.title) + '</span><span class="t">' + (x.time || "—") + '</span></div>').join("")
     : '<p class="muted">برای این روز کاری ثبت نشده.</p>';
+  // time blocks of this day: 24h bar + total busy (wasted) time
+  const timedDay = planItems.filter(x => x.time);
+  const busyMin = timedDay.reduce((a, x) => a + durOf(x.t), 0);
+  const busyPct = Math.round(Math.min(busyMin, 1440) / 1440 * 100);
+  const blockSegs = timedDay.map(x => {
+    const st = Math.min(1440, toMin(x.time)), du = Math.max(0, Math.min(1440 - st, durOf(x.t)));
+    return '<div title="' + esc(x.t.title) + ' ' + x.time + '" style="position:absolute;top:0;bottom:0;left:' + (st / 14.4).toFixed(2) + '%;width:' + (du / 14.4).toFixed(2) + '%;background:linear-gradient(135deg,#8b5cf6,#14b8a6)"></div>';
+  }).join("");
+  const timeBar = '<div style="position:relative;height:22px;border-radius:8px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.6);overflow:hidden;margin:4px 0 2px">' + blockSegs + '</div>' +
+    '<div class="row" style="justify-content:space-between;font-size:10px;color:var(--muted)"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>' +
+    '<p style="margin:6px 0;font-size:13px"><b>زمان هدر‌رفته در ۲۴ ساعت:</b> ' + Math.floor(busyMin / 60) + ' ساعت و ' + (busyMin % 60) + ' دقیقه (' + busyPct + '٪)</p>' +
+    '<div class="row" style="margin-bottom:8px"><input id="bkTitle" class="grow" placeholder="عنوان (مثلاً شیفت عصر)" style="min-width:120px">' +
+    '<input type="time" id="bkStart" style="width:104px"><input type="time" id="bkEnd" style="width:104px">' +
+    '<button data-act="blockAdd">ثبت بازه</button></div>';
+
   h += '<details class="fold"><summary>🗓️ برنامه‌ریزی روز ' + jFull(selected) + '</summary>' +
     '<div class="row" style="margin-bottom:8px"><label class="muted">روز</label><input type="text" class="jdate" value="' + jStr(selected) + '" data-act="planDay"></div>' +
-    planRows +
+    timeBar + planRows +
     '<div class="row" style="margin-top:8px"><button data-act="newtask">کار یا تکرار جدید</button></div></details>';
 
   const cyc = state.shiftCycle;
@@ -1452,6 +1467,17 @@ function handleAct(act, el) {
       if (!title) return;
       state.tasks.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: title,
         kind: "once", date: selected, time: "", duration: 30, priority: 2, remind: state.settings.defaultRemind,
+        projectId: null, notes: "", subtasks: [], doneOn: [], doneAt: {}, plan: {}, postponed: 0 });
+      save(); return renderView();
+    }
+    case "blockAdd": {
+      const title = (document.getElementById("bkTitle").value || "").trim() || "کار / شیفت";
+      const st = document.getElementById("bkStart").value, en = document.getElementById("bkEnd").value;
+      if (!st || !en) return alert("ساعت شروع و پایان را وارد کنید.");
+      const dur = toMin(en) - toMin(st);
+      if (dur <= 0) return alert("ساعت پایان باید بعد از ساعت شروع باشد.");
+      state.tasks.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: title,
+        kind: "once", date: selected, time: st, duration: dur, priority: 2, remind: state.settings.defaultRemind,
         projectId: null, notes: "", subtasks: [], doneOn: [], doneAt: {}, plan: {}, postponed: 0 });
       save(); return renderView();
     }
