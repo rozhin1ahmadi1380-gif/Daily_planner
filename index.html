@@ -398,14 +398,27 @@ function defaults() {
 }
 function curMonthYm() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
 // finance month is independent of the day selected in other tabs; default = current month
-function finMonthNow() { return finMonth || todayYmd().slice(0, 7); }
+function finMonthNow() { return finMonth || jKey(todayYmd()); }
+// finance months are Jalali "YYYY-MM" keys (what the screen shows). Older data used Gregorian keys (monthVer 1);
+// convert them once to the Jalali month of the 1st of that Gregorian month, which is the label the user saw.
+function jKey(ymdStr) { const j = toJalali(ymdStr); return j.y + "-" + pad(j.m); }
+function finLegacy(f) { return !f || f.monthVer !== 2; }
 function finShopping(f) {
   const arr = Array.isArray((f || {}).shopping) ? f.shopping : [];
-  return arr.map(x => Object.assign({}, x, { month: x.month || (x.date || "").slice(0, 7) || curMonthYm() }));
+  const legacy = finLegacy(f);
+  return arr.map(x => {
+    let month;
+    if (legacy) month = x.month ? jKey(x.month + "-01") : (x.date ? jKey(x.date) : jKey(todayYmd()));
+    else month = x.month || (x.date ? jKey(x.date) : jKey(todayYmd()));
+    return Object.assign({}, x, { month: month });
+  });
 }
 function finTotals(f) {
-  const tb = (f && f.totalBudgets && typeof f.totalBudgets === "object") ? Object.assign({}, f.totalBudgets) : {};
-  if (f && f.totalBudget && !Object.keys(tb).length) tb[curMonthYm()] = Number(f.totalBudget) || 0;
+  const src = (f && f.totalBudgets && typeof f.totalBudgets === "object") ? f.totalBudgets : {};
+  const tb = {};
+  const legacy = finLegacy(f);
+  Object.keys(src).forEach(k => { tb[legacy ? jKey(k + "-01") : k] = src[k]; });
+  if (f && f.totalBudget && !Object.keys(tb).length) tb[jKey(todayYmd())] = Number(f.totalBudget) || 0;
   return tb;
 }
 function normalize(s) {
@@ -421,7 +434,7 @@ function normalize(s) {
            shiftRows: Array.isArray(s.shiftRows) ? s.shiftRows : [],
            shiftNotes: s.shiftNotes || {},
            dayMarks: s.dayMarks || {},
-           finance: { entries: Array.isArray((s.finance||{}).entries) ? s.finance.entries : [], currency: (s.finance||{}).currency || "تومان", budgets: (s.finance||{}).budgets || {}, shopping: finShopping(s.finance), totalBudget: Number((s.finance||{}).totalBudget) || 0, totalBudgets: finTotals(s.finance) },
+           finance: { entries: Array.isArray((s.finance||{}).entries) ? s.finance.entries : [], currency: (s.finance||{}).currency || "تومان", budgets: (s.finance||{}).budgets || {}, shopping: finShopping(s.finance), totalBudget: Number((s.finance||{}).totalBudget) || 0, totalBudgets: finTotals(s.finance), monthVer: 2 },
            settings: Object.assign(d.settings, s.settings || {}) };
 }
 function load() { try { return normalize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return defaults(); } }
@@ -1302,17 +1315,17 @@ function viewShifts() {
 
 let finMonth = null;
 const FIN_CATS = ["خوراک","حمل‌ونقل","قبض و اجاره","خرید","سلامت","تفریح","آموزش","درآمد کار","سایر"];
-const addMonth = (ym, n) => { const dt = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1); return dt.getFullYear() + "-" + pad(dt.getMonth() + 1); };
+const addMonth = (ym, n) => { let y = +ym.slice(0, 4), mo = +ym.slice(5, 7) + n; while (mo > 12) { mo -= 12; y++; } while (mo < 1) { mo += 12; y--; } return y + "-" + pad(mo); };
 const fmtMoney = n => Math.round(n).toLocaleString("en-US");
 
 function viewFinance() {
   const fin = state.finance;
   const m = finMonthNow();
-  const entries = fin.entries.filter(e => e.date.slice(0, 7) === m).sort((a, b) => b.date.localeCompare(a.date));
+  const entries = fin.entries.filter(e => jKey(e.date) === m).sort((a, b) => b.date.localeCompare(a.date));
   const inc = entries.filter(e => e.type === "income").reduce((a, e) => a + e.amount, 0);
   const exp = entries.filter(e => e.type === "expense").reduce((a, e) => a + e.amount, 0);
   const bal = inc - exp;
-  const jm = toJalali(m + "-01");
+  const jm = { y: +m.slice(0, 4), m: +m.slice(5, 7), d: 1 };
   const byCat = {};
   entries.filter(e => e.type === "expense").forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + e.amount; });
   const cats = Object.keys(byCat).sort((a, b) => byCat[b] - byCat[a]);
@@ -1792,7 +1805,7 @@ function handleAct(act, el) {
       if (!item || item.done) break;
       const amt = +item.budget || 0;
       if (amt <= 0) return alert("ابتدا بودجه این خرید را وارد کنید.");
-      const payDate = (item.month && item.month !== selected.slice(0, 7)) ? item.month + "-01" : selected;
+      const payDate = (item.month && item.month !== jKey(selected)) ? (jalaliToYmd(item.month.replace("-", "/") + "/01") || selected) : selected;
       const eid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       state.finance.entries.push({ id: eid, type: "expense", amount: amt,
         category: item.category || FIN_CATS[0], date: payDate, note: "خرید: " + item.title });
