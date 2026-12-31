@@ -225,6 +225,14 @@ button.on{background:linear-gradient(135deg,rgba(139,92,246,.8),rgba(236,72,153,
 .cmp .energy,.cmp .mood{display:inline-flex;flex-wrap:nowrap;margin:0 2px 4px 0}
 .cmp .energy button{padding:2px 5px;font-size:11px}
 .cmp .empty{font-size:12px;margin:4px 0}
+/* very compact: shift box and focus timer in Today */
+.mini{padding:8px 10px!important}
+.mini h2{font-size:12px;margin:0 0 2px}
+.mini select{width:auto;padding:2px 6px;font-size:12px}
+.mini button{padding:3px 10px;font-size:12px}
+.mini .timer{font-size:24px;margin:0}
+.mini p.muted{font-size:11px;margin:2px 0}
+.mini .subs label{font-size:12px}
 </style>
 </head>
 <body>
@@ -235,11 +243,11 @@ button.on{background:linear-gradient(135deg,rgba(139,92,246,.8),rgba(236,72,153,
   </div>
   <div class="tabs" id="tabs">
     <button data-tab="today" class="on">امروز</button>
+    <button data-tab="shifts">شیفت</button>
     <button data-tab="week">هفته</button>
     <button data-tab="projects">پروژه‌ها</button>
     <button data-tab="analytics">تحلیل</button>
     <button data-tab="finance">مالی</button>
-    <button data-tab="shifts">شیفت</button>
     <button data-tab="settings">تنظیمات</button>
   </div>
 </div>
@@ -606,7 +614,7 @@ function shiftBannerHtml(d) {
   const und = undoneFor(d);
   const warn = und.length ? '<p class="muted" style="margin:8px 0 0">⏰ ' + und.length + ' کار تیک‌نخورده؛ یادآوری ساعت ' + esc(state.settings.undoneTime || "20:00") + '</p>' : '';
   const perm = ("Notification" in window && Notification.permission === "default") ? '<button class="ghost sm" data-act="askNotif" style="margin-top:6px">فعال‌سازی اعلان مرورگر</button>' : '';
-  return '<section class="card c-sun"><h2><span>شیفت: ' + (label ? esc(label) : "ثبت نشده") + '</span>' + shiftSelect(d) + '</h2>' + list + warn + perm + '</section>';
+  return '<section class="card c-sun cmp mini"><h2><span>شیفت: ' + (label ? esc(label) : "ثبت نشده") + '</span>' + shiftSelect(d) + '</h2>' + list + warn + perm + '</section>';
 }
 function cycleLabel(v) { const cs = codesOf(v); return v === "off" ? "استراحت" : cs.length ? cs.map(c => c.code).join("+") + " · " + cs.map(c => c.name).join(" + ") : (presetById(v) ? presetById(v).name : "؟"); }
 
@@ -951,8 +959,6 @@ function viewToday() {
   '<section class="card">' +
     '<h2><span>' + FA_WEEK[parseYmd(d).getDay()] + ' ' + jFull(d) + (isToday ? ' · امروز' : '') + '</span>' +
       '<span class="row"><button class="ghost sm" data-act="prev">‹ قبل</button><button class="ghost sm" data-act="today">امروز</button><button class="ghost sm" data-act="next">بعد ›</button></span></h2>' +
-    '<div class="row"><input id="qTitle" class="grow" placeholder="کار سریع بنویس و Enter بزن…">' +
-      '<button data-act="quick">افزودن</button><button class="ghost" data-act="newtask">فرم کامل</button></div>' +
   '</section>' +
   '<div class="two"><div style="display:grid;gap:14px">' +
     '<section class="card cmp">' +
@@ -972,7 +978,7 @@ function viewToday() {
       '<textarea data-act="note" placeholder="یادداشت کوتاه: چه چیزی خوب یا سخت بود؟" style="margin-top:8px">' + esc(jr.note) + '</textarea></section>' +
   '</div><div style="display:grid;gap:14px;align-content:start">' +
     '<section class="card c-pink"><h2>۳ کار مهم امروز</h2>' + mitHtml + '</section>' +
-    '<section class="card c-sky"><h2>تایمر تمرکز</h2>' +
+    '<section class="card c-sky cmp mini"><h2>تایمر تمرکز</h2>' +
       '<div class="muted" id="timerMode" style="text-align:center"></div>' +
       '<div class="timer" id="timerDisplay">25:00</div>' +
       '<div class="row" style="justify-content:center"><button data-act="tStart">شروع</button><button class="ghost" data-act="tPause">توقف</button><button class="ghost" data-act="tReset">ریست</button></div>' +
