@@ -347,7 +347,6 @@ button.on{background:linear-gradient(135deg,rgba(139,92,246,.8),rgba(236,72,153,
   <div id="cCodes" class="cc-wrap"></div>
   <label>کارهای این روز (هر کدام یک گزینه‌ی تیک‌دار)</label>
   <div id="cItems"></div>
-  <div class="row" style="margin-top:6px"><input id="cNewItem" class="grow" placeholder="کار جدید بنویسید و Enter بزنید"><button class="sm" data-act="cAdd">افزودن</button></div>
   <div class="row" style="margin-top:12px"><button id="cSave" class="grow">ذخیره</button><button class="ghost" id="cCancel">انصراف</button></div>
 </div></div>
 <div id="dayModal"><div class="box">
@@ -766,10 +765,8 @@ function openCell(rowId, d) {
     state.shiftPresets.map(p => '<option value="' + p.id + '"' + (cur === p.id ? " selected" : "") + '>' + esc(p.name) + ' ' + p.start + '–' + p.end + '</option>').join("");
   const pickedCodes = codesOf(cur).map(c => c.code);
   document.getElementById("cCodes").innerHTML = CODE_SHIFTS.map(c => '<label class="cc"><input type="checkbox" id="cc_' + c.code + '"' + (pickedCodes.indexOf(c.code) >= 0 ? " checked" : "") + '> ' + c.code + ' · ' + c.name + '</label>').join("");
-  document.getElementById("cNewItem").value = "";
   renderCellItems();
   document.getElementById("cellModal").classList.add("open");
-  setTimeout(() => document.getElementById("cNewItem").focus(), 50);
 }
 function closeCell() { document.getElementById("cellModal").classList.remove("open"); cellCtx = null; }
 function saveCell() {
@@ -2045,9 +2042,6 @@ document.addEventListener("keydown", e => {
 });
 
 document.getElementById("mSave").onclick = saveModal;
-document.getElementById("cNewItem").addEventListener("keydown", e => {
-  if (e.key === "Enter") { e.preventDefault(); handleAct("cAdd", e.target); }
-});
 document.getElementById("mCancel").onclick = closeModal;
 document.getElementById("modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
 document.getElementById("cSave").onclick = saveCell;
