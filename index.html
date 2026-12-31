@@ -327,7 +327,7 @@ function normalize(s) {
            shiftCycle: Array.isArray(s.shiftCycle) ? s.shiftCycle : [],
            shiftRows: Array.isArray(s.shiftRows) ? s.shiftRows : [],
            shiftNotes: s.shiftNotes || {},
-           finance: { entries: Array.isArray((s.finance||{}).entries) ? s.finance.entries : [], currency: (s.finance||{}).currency || "تومان", budgets: (s.finance||{}).budgets || {}, shopping: Array.isArray((s.finance||{}).shopping) ? s.finance.shopping : [] },
+           finance: { entries: Array.isArray((s.finance||{}).entries) ? s.finance.entries : [], currency: (s.finance||{}).currency || "تومان", budgets: (s.finance||{}).budgets || {}, shopping: Array.isArray((s.finance||{}).shopping) ? s.finance.shopping : [], totalBudget: Number((s.finance||{}).totalBudget) || 0 },
            settings: Object.assign(d.settings, s.settings || {}) };
 }
 function load() { try { return normalize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return defaults(); } }
@@ -1119,12 +1119,21 @@ function viewFinance() {
       '<button class="danger" data-act="shopDel" data-id="' + x.id + '">×</button>' +
     '</div>').join("")
     : '<p class="empty">هنوز خریدی ثبت‌شده به‌عنوان هزینه نیست.</p>';
+  const totalB = Number(fin.totalBudget) || 0;
+  const listSum = shop.reduce((a, x) => a + (+x.budget || 0), 0);
+  const overBy = listSum - totalB;
+  const banner = !totalB
+    ? '<p class="muted" style="font-size:12px;margin:0 0 10px">برای دیدن باقی‌مانده، کل بودجه را در کارت «💰 کل بودجه» وارد کن.</p>'
+    : overBy > 0
+      ? '<div style="background:#ffe4e6;color:#be123c;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;margin-bottom:10px">⚠️ بیشتر از بودجه: ' + fmtMoney(overBy) + ' ' + cur + ' (جمع لیست ' + fmtMoney(listSum) + ' از کل بودجه ' + fmtMoney(totalB) + ')</div>'
+      : '<p class="muted" style="font-size:12px;margin:0 0 10px">باقی‌مانده از بودجه: <b>' + fmtMoney(totalB - listSum) + '</b> ' + cur + '</p>';
   const shopSection = '<section class="card"><h2><span>🛒 لیست خرید و بودجه مورد نیاز</span><span class="muted" style="font-size:12px">' + activeItems.length + ' مورد باز</span></h2>' +
     '<div class="stats" style="margin-bottom:10px">' +
       '<div><b>' + fmtMoney(shopNeed) + '</b><span>بودجه مورد نیاز ' + cur + '</span></div>' +
       '<div><b>' + fmtMoney(shopDone) + '</b><span>خریداری‌شده ' + cur + '</span></div>' +
       '<div><b>' + activeItems.length + '</b><span>موارد باقی‌مانده</span></div>' +
     '</div>' +
+    banner +
     '<div class="row" style="margin-bottom:10px">' +
       '<input id="shTitle" placeholder="نام خرید" class="grow" style="min-width:160px">' +
       '<input type="date" id="shDate" value="' + selected + '" style="width:130px">' +
@@ -1148,6 +1157,9 @@ function viewFinance() {
     '</div>' +
     '<div class="row" style="justify-content:flex-end"><span class="muted">واحد پول:</span><input value="' + cur + '" style="width:120px" data-act="finCur"></div>' +
   '</section>' +
+  '<section class="card"><h2><span>💰 کل بودجه (' + cur + ')</span><span class="muted" style="font-size:12px">' + (fin.totalBudget ? 'تنظیم‌شده' : 'تعیین نشده') + '</span></h2>' +
+    '<div class="row"><input type="number" min="0" step="1000" class="grow" value="' + (fin.totalBudget || '') + '" placeholder="کل بودجه‌ی شما" data-act="finTotal"></div>' +
+    '<p class="muted" style="font-size:12px;margin:6px 0 0">جمع بودجه‌های لیست خرید با این عدد مقایسه می‌شود.</p></section>' +
   '<div class="two"><div style="display:grid;gap:16px;align-content:start">' +
     '<section class="card"><h2>ثبت تراکنش</h2>' +
       '<div class="row"><select id="fnType"><option value="expense">هزینه</option><option value="income">درآمد</option></select>' +
@@ -1442,6 +1454,11 @@ function handleAct(act, el) {
       const category = document.getElementById("shCat").value;
       if (!title) return alert("نام خرید را وارد کنید.");
       if (!Array.isArray(state.finance.shopping)) state.finance.shopping = [];
+      const listNow = state.finance.shopping.reduce((a, x) => a + (+x.budget || 0), 0);
+      const totalNow = Number(state.finance.totalBudget) || 0;
+      if (totalNow > 0 && listNow + budget > totalNow) {
+        alert("⚠️ با افزودن این خرید، جمع لیست از کل بودجه بیشتر می‌شود.");
+      }
       state.finance.shopping.unshift({ id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         title, budget, category, done: false,
         date: (document.getElementById("shDate").value || selected), time: (document.getElementById("shTime").value || "") });
@@ -1637,6 +1654,8 @@ document.addEventListener("change", e => {
     save(); renderView();
   } else if (act === "finCur") {
     state.finance.currency = el.value.trim() || "تومان"; save(); renderView();
+  } else if (el.dataset.act === "finTotal") {
+    state.finance.totalBudget = Math.max(0, parseFloat(el.value) || 0); save(); renderView();
   } else if (el.dataset.act === "shopDate" || el.dataset.act === "shopTime") {
     const item = (state.finance.shopping || []).find(x => x.id === el.dataset.id);
     if (item) { if (el.dataset.act === "shopDate") item.date = el.value; else item.time = el.value; save(); renderView(); }
