@@ -1141,13 +1141,6 @@ function viewShifts() {
     '<div class="row" style="margin-bottom:8px"><label class="muted">روز</label><input type="text" class="jdate" value="' + jStr(selected) + '" data-act="planDay"></div>' +
     planRows +
     '<div class="row" style="margin-top:8px"><button data-act="newtask">کار یا تکرار جدید</button></div></details>';
-  h += '<details class="fold"><summary>⚙️ تعریف شیفت‌ها و خطوط بیشتر</summary><div class="two"><section class="card"><h2>تعریف شیفت‌ها</h2>' + chips +
-    '<div class="row" style="margin-top:10px"><input id="spName" class="grow" placeholder="نام (مثلاً صبح)">' +
-    '<input id="spCode" style="width:64px" placeholder="کد" maxlength="4"><input type="time" id="spStart" value="06:00"><input type="time" id="spEnd" value="14:00">' +
-    '<select id="spColor">' + Object.keys(SHIFT_COLORS).map(k => '<option value="' + k + '">' + SHIFT_COLOR_NAMES[k] + '</option>').join("") + '</select>' +
-    '<button data-act="addPreset">افزودن شیفت</button></div></section>' +
-    '<section class="card"><h2>خطوط بیشتر</h2><p class="muted">برای همکاران یا واحدهای دیگر، یک خط جدا بسازید. هر خط برنامه‌ی جدا دارد.</p>' +
-    '<div class="row"><input id="rowName" class="grow" placeholder="نام خط (مثلاً جراحی زنان)"><button data-act="addRow">افزودن خط</button></div></section></div></details>';
 
   const cyc = state.shiftCycle;
   h += '<details class="fold"><summary>🔁 ساخت برنامه‌ی چرخشی (برای «شیفت من»)</summary><section class="card"><h2>ساخت برنامه‌ی چرخشی (برای «شیفت من»)</h2>' +
