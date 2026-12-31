@@ -240,6 +240,21 @@ button.on{background:linear-gradient(135deg,rgba(139,92,246,.8),rgba(236,72,153,
 /* tiny: top-3 box in Today */
 .mini.tiny .task{padding:3px 6px;margin-bottom:3px}
 .mini.tiny .empty{font-size:11px;margin:2px 0}
+/* extra small: focus timer, energy/mood, day plan in Today */
+.xs{padding:6px 8px!important}
+.xs h2{font-size:12px;margin:0 0 4px}
+.xs .timer{font-size:20px;margin:0;line-height:1.2}
+.xs p.muted,.xs #timerMode{font-size:10px;margin:1px 0}
+.xs .row{margin-top:3px}
+.xs .energy button,.xs .mood button{font-size:12px;padding:1px 6px}
+.xs textarea{min-height:0;height:30px;padding:4px 6px;font-size:12px;margin-top:4px!important}
+.xs .stats{margin-bottom:4px}
+.xs .stats div{padding:2px}
+.xs .stats b{font-size:13px}
+.xs .stats span{font-size:9px}
+.xs .bar{margin:3px 0}
+.xs .sub-h{margin:6px 0 3px}
+.xs .wi{padding:3px 4px}
 </style>
 </head>
 <body>
@@ -985,7 +1000,7 @@ function viewToday() {
       '<span class="row"><button class="ghost sm" data-act="prev">‹ قبل</button><button class="ghost sm" data-act="today">امروز</button><button class="ghost sm" data-act="next">بعد ›</button></span></h2>' +
   '</section>' +
   '<div class="two"><div style="display:grid;gap:14px">' +
-    '<section class="card cmp">' +
+    '<section class="card cmp xs">' +
       '<h2><span>برنامه‌ی این روز</span><span class="row">' +
         '<button class="sm" data-act="autoplan">چینش هوشمند</button>' +
         '<button class="ghost sm" data-act="clearplan">پاک کردن زمان‌ها</button></span></h2>' +
@@ -998,11 +1013,11 @@ function viewToday() {
       '<div class="sub-h">زمان‌دار</div>' + (timed.length ? timed.map(x => rowHtml(x.t, d, x.time)).join("") : '<p class="empty">کار زمان‌داری نیست. با «چینش هوشمند» زمان بگیرید.</p>') +
       '<div class="sub-h">بدون زمان</div>' + (untimed.length ? untimed.map(x => rowHtml(x.t, d, "")).join("") : '<p class="empty">همه کارها زمان دارند.</p>') +
     '</section>' +
-    '<section class="card c-sun cmp"><h2>انرژی و حال امروز</h2>' + energy + mood +
+    '<section class="card c-sun cmp xs"><h2>انرژی و حال امروز</h2>' + energy + mood +
       '<textarea data-act="note" placeholder="یادداشت کوتاه: چه چیزی خوب یا سخت بود؟" style="margin-top:8px">' + esc(jr.note) + '</textarea></section>' +
   '</div><div style="display:grid;gap:14px;align-content:start">' +
     '<section class="card c-pink cmp mini tiny"><h2>۳ کار مهم امروز</h2>' + mitHtml + '</section>' +
-    '<section class="card c-sky cmp mini"><h2>تایمر تمرکز</h2>' +
+    '<section class="card c-sky cmp mini xs"><h2>تایمر تمرکز</h2>' +
       '<div class="muted" id="timerMode" style="text-align:center"></div>' +
       '<div class="timer" id="timerDisplay">25:00</div>' +
       '<div class="row" style="justify-content:center"><button data-act="tStart">شروع</button><button class="ghost" data-act="tPause">توقف</button><button class="ghost" data-act="tReset">ریست</button></div>' +
