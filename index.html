@@ -1186,15 +1186,7 @@ function viewFinance() {
     '<div id="w_finTotal" class="amtw">' + wordsOf(fin.totalBudget) + '</div>' +
     '<p class="muted" style="font-size:12px;margin:6px 0 0">جمع بودجه‌های لیست خرید با این عدد مقایسه می‌شود.</p></section>' +
   '<div class="two"><div style="display:grid;gap:16px;align-content:start">' +
-    '<section class="card"><h2>ثبت تراکنش</h2>' +
-      '<div class="row"><select id="fnType"><option value="expense">هزینه</option><option value="income">درآمد</option></select>' +
-      '<input type="number" id="fnAmt" min="0" step="1000" placeholder="مبلغ" class="grow" data-words="w_fnAmt">' +
-      '<select id="fnCat" class="grow">' + FIN_CATS.map(c => '<option>' + esc(c) + '</option>').join("") + '</select></div>' +
-      '<div id="w_fnAmt" class="amtw"></div>' +
-      '<div class="row" style="margin-top:8px"><input type="text" id="fnDate" class="jdate grow" value="' + jStr(selected) + '" placeholder="۱۴۰۵/۰۴/۰۱">' +
-      '<input id="fnNote" placeholder="توضیح (اختیاری)" class="grow"><button data-act="finAdd">ثبت</button></div>' +
-    '</section>' +
-    '<section class="card"><h2>تراکنش‌های این ماه</h2>' + list + '</section>' +
+'<section class="card"><h2>تراکنش‌های این ماه</h2>' + list + '</section>' +
   '</div><div style="display:grid;gap:16px;align-content:start">' +
     '<section class="card"><h2>هزینه‌ها به تفکیک دسته</h2>' + catRows + '</section>' +
   '</div></div>' + shopSection;
