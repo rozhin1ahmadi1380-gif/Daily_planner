@@ -1188,11 +1188,12 @@ function viewFinance() {
     '<div class="row"><input type="number" min="0" step="1000" class="grow" value="' + (fin.totalBudget || '') + '" placeholder="کل بودجه‌ی شما" data-act="finTotal" data-words="w_finTotal"></div>' +
     '<div id="w_finTotal" class="amtw">' + wordsOf(fin.totalBudget) + '</div>' +
     '<p class="muted" style="font-size:12px;margin:6px 0 0">جمع بودجه‌های لیست خرید با این عدد مقایسه می‌شود.</p></section>' +
+  shopSection +
   '<div class="two"><div style="display:grid;gap:16px;align-content:start">' +
 '<section class="card fin-card"><h2>تراکنش‌های این ماه</h2>' + list + '</section>' +
   '</div><div style="display:grid;gap:16px;align-content:start">' +
     '<section class="card fin-card"><h2>هزینه‌ها به تفکیک دسته</h2>' + catRows + '</section>' +
-  '</div></div>' + shopSection;
+  '</div></div>';
 }
 
 function viewSettings() {
