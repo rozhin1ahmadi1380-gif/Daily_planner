@@ -1045,16 +1045,16 @@ function viewAnalytics() {
 
 let shiftStart = null;
 const FA_WEEK_SHORT = ["ی","د","س","چ","پ","ج","ش"];
-const SHIFT_COLORS = { yellow:["#facc15","#1c1917"], black:["#1f2937","#ffffff"], grey:["#a8a29e","#ffffff"], blue:["#60a5fa","#0b1d3a"], green:["#34d399","#052e1a"], pink:["#f472b6","#3b0a22"] };
-const SHIFT_COLOR_NAMES = { yellow:"زرد", black:"مشکی", grey:"خاکستری", blue:"آبی", green:"سبز", pink:"صورتی" };
+const SHIFT_COLORS = { yellow:["#facc15","#1c1917"], black:["#1f2937","#ffffff"], grey:["#a8a29e","#ffffff"], blue:["#60a5fa","#0b1d3a"], green:["#34d399","#052e1a"], pink:["#f472b6","#3b0a22"], tusi:["#9ec5e6","#0b1d3a"] };
+const SHIFT_COLOR_NAMES = { tusi: "توسی", yellow:"زرد", black:"مشکی", grey:"خاکستری", blue:"آبی", green:"سبز", pink:"صورتی" };
 const presetCode = p => p.code || p.name.charAt(0);
 const presetColor = p => SHIFT_COLORS[p.color] ? p.color : "yellow";
 const CODE_SHIFTS = [
   { code: "M", name: "صبح", color: "yellow" },
-  { code: "E", name: "عصر", color: "blue" },
+  { code: "E", name: "عصر", color: "tusi" },
   { code: "N", name: "شب", color: "black" },
   { code: "OM", name: "انکال صبح", color: "yellow" },
-  { code: "OE", name: "انکال عصر", color: "blue" },
+  { code: "OE", name: "انکال عصر", color: "tusi" },
   { code: "ON", name: "انکال شب", color: "black" }
 ];
 // "code:M+E" -> [M, E]. Legacy "code:MN" = M+N and "code:ME" = M+E.
