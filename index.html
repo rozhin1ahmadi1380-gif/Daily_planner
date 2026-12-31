@@ -1131,6 +1131,8 @@ function viewShifts() {
     return '<span class="sg-chip" style="background:' + c[0] + '!important;color:' + c[1] + '!important">' + esc(presetCode(p)) + '</span> ' + esc(p.name) + ' ' + p.start + '–' + p.end +
       ' <button class="danger sm" data-act="delPreset" data-id="' + p.id + '">×</button><br>';
   }).join("") : '<p class="empty">هنوز شیفتی تعریف نشده.</p>';
+  // planning tool (same weekly planner as the week tab), available inside the shift tab
+  h += '<details class="fold"><summary>🗓️ برنامه‌ریزی کارهای هفته (همان برنامه‌ریز تب هفته)</summary>' + viewWeek() + '</details>';
   h += '<details class="fold"><summary>⚙️ تعریف شیفت‌ها و خطوط بیشتر</summary><div class="two"><section class="card"><h2>تعریف شیفت‌ها</h2>' + chips +
     '<div class="row" style="margin-top:10px"><input id="spName" class="grow" placeholder="نام (مثلاً صبح)">' +
     '<input id="spCode" style="width:64px" placeholder="کد" maxlength="4"><input type="time" id="spStart" value="06:00"><input type="time" id="spEnd" value="14:00">' +
