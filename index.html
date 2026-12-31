@@ -196,6 +196,8 @@ button.on{background:linear-gradient(135deg,rgba(139,92,246,.8),rgba(236,72,153,
 .sg-day span.now{background:linear-gradient(135deg,var(--ok),var(--sky));color:#fff;padding:0 4px}
 .sg-cell{width:34px;height:34px;border-radius:10px;border:1.5px dashed rgba(139,92,246,.28);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;cursor:pointer;flex:0 0 auto;transition:transform .1s;user-select:none}
 .sg-cell:hover{transform:scale(1.07)}
+.sg-stack{width:100%;height:100%;display:flex;flex-direction:column}
+.sg-stack span{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;line-height:1}
 .sg-chip{display:inline-block;min-width:26px;text-align:center;padding:1px 7px;border-radius:8px;font-weight:800;font-size:12px}
 #cellModal{position:fixed;inset:0;background:rgba(88,28,135,.25);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;z-index:50}
 #cellModal.open{display:flex}
@@ -1073,9 +1075,18 @@ function cellHtml(v, rowId, d) {
   if (v === "off") { st = "background:transparent;color:var(--muted)"; txt = "—"; }
   else if (codesOf(v).length) {
     const list = codesOf(v);
-    st = codesStyle(list);
-    txt = esc(list.map(c => c.code).join("+"));
-    if (list.length > 1) st += ";font-size:" + (list.length > 2 ? "9px" : "10px");
+    if (list.length === 1) {
+      const k = SHIFT_COLORS[list[0].color];
+      st = "background:" + k[0] + ";color:" + k[1];
+      txt = esc(list[0].code);
+    } else {
+      // two (or more) shifts on one day: stacked boxes, like the roster sheet
+      st = "padding:0;overflow:hidden;border-style:solid";
+      txt = '<div class="sg-stack">' + list.map(c => {
+        const k = SHIFT_COLORS[c.color];
+        return '<span style="background:' + k[0] + ';color:' + k[1] + '">' + esc(c.code) + '</span>';
+      }).join("") + '</div>';
+    }
   }
   else if (v && presetById(v)) {
     const p = presetById(v), c = SHIFT_COLORS[presetColor(p)];
