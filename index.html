@@ -260,6 +260,9 @@ button.on{background:linear-gradient(135deg,rgba(139,92,246,.8),rgba(236,72,153,
 .xs.tiny .task .ttl{font-size:12px}
 .xs.tiny .task .meta{font-size:10px}
 .xs.tiny button.sm{padding:1px 6px;font-size:10px}
+/* tiny: holiday / important box in the shift tab */
+.xs.tiny{padding:6px 8px!important}
+.xs.tiny .sg-sum,.xs.tiny .empty{font-size:11px;margin:2px 0}
 </style>
 </head>
 <body>
@@ -1323,9 +1326,8 @@ function viewShifts() {
   h += timeCard;
   // day marks: its own box (holiday / important day / note / period) for the selected day
   const selMark = dayMark(selected);
-  h += '<section class="card"><h2><span>🏷️ تعطیل، روز مهم و یادداشت · ' + jFull(selected) + '</span></h2>' +
-    '<p class="muted" style="margin:0 0 8px;font-size:13px">روزی را انتخاب کن (یا روی شماره‌ی روز بالای جدول بزن) و تعطیل، مهم یا یادداشت را ثبت کن.</p>' +
-    '<div class="row" style="margin-bottom:8px"><button data-act="dayMark" data-d="' + selected + '">🏷️ ثبت یا ویرایش این روز</button></div>' +
+  h += '<section class="card cmp mini tiny xs"><h2><span>🏷️ تعطیل و مهم · ' + jFull(selected) + '</span></h2>' +
+    '<div class="row" style="margin:0"><button class="sm" data-act="dayMark" data-d="' + selected + '">🏷️ ثبت یا ویرایش</button></div>' +
     (dayMarkText(selMark) ? '<p class="sg-sum">' + esc(dayMarkText(selMark)) + '</p>' : '<p class="empty">برای این روز چیزی ثبت نشده.</p>') +
     '</section>';
 
