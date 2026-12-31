@@ -1131,8 +1131,16 @@ function viewShifts() {
     return '<span class="sg-chip" style="background:' + c[0] + '!important;color:' + c[1] + '!important">' + esc(presetCode(p)) + '</span> ' + esc(p.name) + ' ' + p.start + '–' + p.end +
       ' <button class="danger sm" data-act="delPreset" data-id="' + p.id + '">×</button><br>';
   }).join("") : '<p class="empty">هنوز شیفتی تعریف نشده.</p>';
-  // planning tool (same weekly planner as the week tab), available inside the shift tab
-  h += '<details class="fold"><summary>🗓️ برنامه‌ریزی کارهای هفته (همان برنامه‌ریز تب هفته)</summary>' + viewWeek() + '</details>';
+  // day planner: works on the selected day, so tasks land in the Today tab
+  const planItems = dayItems(selected).sort((x, y) => (x.time || "99:99").localeCompare(y.time || "99:99") || x.t.priority - y.t.priority);
+  const planRows = planItems.length ? planItems.map(x =>
+    '<div class="wi ' + (isDone(x.t, selected) ? "done" : "") + '"><input type="checkbox" data-act="toggle" data-id="' + x.t.id + '" data-d="' + selected + '"' + (isDone(x.t, selected) ? " checked" : "") + '>' +
+    '<span class="lbl" data-act="edit" data-id="' + x.t.id + '">' + esc(x.t.title) + '</span><span class="t">' + (x.time || "—") + '</span></div>').join("")
+    : '<p class="muted">برای این روز کاری ثبت نشده.</p>';
+  h += '<details class="fold"><summary>🗓️ برنامه‌ریزی روز ' + jFull(selected) + '</summary>' +
+    '<div class="row" style="margin-bottom:8px"><label class="muted">روز</label><input type="text" class="jdate" value="' + jStr(selected) + '" data-act="planDay"></div>' +
+    planRows +
+    '<div class="row" style="margin-top:8px"><button data-act="newtask">کار یا تکرار جدید</button></div></details>';
   h += '<details class="fold"><summary>⚙️ تعریف شیفت‌ها و خطوط بیشتر</summary><div class="two"><section class="card"><h2>تعریف شیفت‌ها</h2>' + chips +
     '<div class="row" style="margin-top:10px"><input id="spName" class="grow" placeholder="نام (مثلاً صبح)">' +
     '<input id="spCode" style="width:64px" placeholder="کد" maxlength="4"><input type="time" id="spStart" value="06:00"><input type="time" id="spEnd" value="14:00">' +
@@ -1796,6 +1804,10 @@ document.addEventListener("change", e => {
     save(); renderView();
   } else if (act === "finCur") {
     state.finance.currency = el.value.trim() || "تومان"; save(); renderView();
+  } else if (el.dataset.act === "planDay") {
+    const y = jalaliToYmd(el.value);
+    if (!y) { alert("تاریخ را به شکل ۱۴۰۵/۰۴/۰۱ وارد کنید."); renderView(); return; }
+    selected = y; renderView();
   } else if (el.dataset.act === "finTotal") {
     state.finance.totalBudgets = state.finance.totalBudgets || {}; state.finance.totalBudgets[finMonthNow()] = parseAmt(el.value); save(); renderView();
   } else if (el.dataset.act === "shopDate" || el.dataset.act === "shopTime") {
