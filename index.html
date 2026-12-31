@@ -1280,9 +1280,12 @@ function viewShifts() {
 
   h += '<details class="fold plan-fold"' + (planOpen ? ' open' : '') + '><summary>🗓️ برنامه‌ریزی روز ' + jFull(selected) + '</summary>' +
     '<div class="row" style="margin-bottom:8px"><label class="muted">روز</label><input type="text" class="jdate" value="' + jStr(selected) + '" data-act="planDay"></div>' +
-    addRow + planRows +
-    '<div class="row" style="margin-top:8px"><button data-act="newtask">کار یا تکرار جدید</button></div></details>';
+    planRows +
+    '</details>';
 
+  // own box for adding things, so they never mix with the day's list
+  h += '<section class="card"><h2><span>➕ ثبت بازه یا کار جدید · ' + jFull(selected) + '</span></h2>' + addRow +
+    '<div class="row"><button data-act="newtask">کار یا تکرار جدید</button></div></section>';
   h += timeCard;
   // day marks: its own box (holiday / important day / note / period) for the selected day
   const selMark = dayMark(selected);
