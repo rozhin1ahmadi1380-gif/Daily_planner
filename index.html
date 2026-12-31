@@ -247,7 +247,7 @@ button.on{background:linear-gradient(135deg,rgba(139,92,246,.8),rgba(236,72,153,
     </div>
     <div class="row">
       <div class="grow"><label>ساعت (اختیاری)</label><input type="time" id="mTime"></div>
-      <div class="grow"><label>مدت (دقیقه)</label><input type="number" id="mDur" min="5" step="5" value="30"></div>
+      <div class="grow"><label>مدت (دقیقه)</label><input type="text" inputmode="numeric" id="mDur" value="30"></div>
     </div>
     <div class="row">
       <div class="grow"><label>اولویت</label>
@@ -1203,7 +1203,8 @@ function viewShifts() {
     : '<p class="muted">برای این روز کاری ثبت نشده.</p>';
   // time blocks of this day: circle (24h dial) + total time spent; entry form stays in the planner
   const timedDay = planItems.filter(x => x.time);
-  const busyMin = timedDay.reduce((a, x) => a + durOf(x.t), 0);
+  const busyMin = planItems.reduce((a, x) => a + durOf(x.t), 0);
+  const untimedCount = planItems.filter(x => !x.time).length;
   const busyPct = Math.round(Math.min(busyMin, 1440) / 1440 * 100);
   const RING_R = 80, ringC = 2 * Math.PI * RING_R;
   const arcSegs = timedDay.map(x => {
@@ -1227,7 +1228,8 @@ function viewShifts() {
       const statBox = (lbl, mins, pct, col) => '<div style="flex:1;min-width:120px;border-radius:14px;padding:8px;text-align:center;background:' + col + '"><div style="font-size:12px;color:var(--muted)">' + lbl + '</div><b style="font-size:15px">' + Math.floor(mins / 60) + ' ساعت و ' + (mins % 60) + ' دقیقه</b><div style="font-size:12px">' + pct + '٪ از ۲۴ ساعت</div></div>';
       return '<div class="row" style="gap:8px;margin-top:8px">' + statBox('زمان صرف‌شده', busyMin, busyPct, 'rgba(139,92,246,.18)') + statBox('زمان باقی‌مانده', freeMin, freePct, 'rgba(20,184,166,.18)') + '</div>';
     })() +
-    (timedDay.length ? '' : '<p class="empty">برای این روز بازه‌ی زمانی ثبت نشده.</p>') + '</section>';
+    (timedDay.length ? '' : '<p class="empty">برای این روز بازه‌ی زمانی ثبت نشده.</p>') +
+    (untimedCount ? '<p class="sg-sum">' + untimedCount + ' کار بدون ساعت هم در مجموع حساب شده‌اند، ولی روی دایره نیستند.</p>' : '') + '</section>';
   const addRow = '<div class="row" style="margin-bottom:8px"><input id="bkTitle" class="grow" placeholder="عنوان (مثلاً شیفت عصر)" style="min-width:120px">' +
     '<input type="time" id="bkStart" style="width:104px"><input type="time" id="bkEnd" style="width:104px">' +
     '<button data-act="blockAdd">ثبت بازه</button></div>';
@@ -1486,7 +1488,7 @@ function saveModal() {
     kind: document.getElementById("mKind").value,
     date: jalaliToYmd(document.getElementById("mDate").value) || selected,
     time: document.getElementById("mTime").value || "",
-    duration: Math.max(5, parseInt(document.getElementById("mDur").value, 10) || 30),
+    duration: Math.max(5, Math.round(parseAmt(document.getElementById("mDur").value)) || 30),
     priority: parseInt(document.getElementById("mPrio").value, 10),
     remind: parseInt(document.getElementById("mRemind").value, 10),
     projectId: document.getElementById("mProject").value || null,
