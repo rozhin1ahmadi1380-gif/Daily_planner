@@ -87,6 +87,8 @@ main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px}
 .shop-meta input[type=date]{width:104px}
 .shop-meta input[type=time]{width:66px}
 .shop-meta .tag{margin:0;font-size:10px;padding:0 6px}
+.amtw{font-size:12px;color:#5b21b6;font-weight:700;margin:4px 2px 8px;min-height:0}
+.amtw:empty{display:none}
 .acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .subs{margin-top:4px}
 .subs label{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--muted);cursor:pointer}
@@ -1138,10 +1140,11 @@ function viewFinance() {
       '<input id="shTitle" placeholder="نام خرید" class="grow" style="min-width:160px">' +
       '<input type="date" id="shDate" value="' + selected + '" style="width:130px">' +
       '<input type="time" id="shTime" style="width:100px">' +
-      '<input type="number" id="shBudget" min="0" step="1000" placeholder="بودجه" style="width:120px">' +
+      '<input type="number" id="shBudget" min="0" step="1000" placeholder="بودجه" style="width:120px" data-words="w_shBudget">' +
       '<select id="shCat">' + FIN_CATS.map(c => '<option>' + esc(c) + '</option>').join("") + '</select>' +
       '<button data-act="shopAdd">افزودن</button>' +
     '</div>' +
+    '<div id="w_shBudget" class="amtw"></div>' +
     shopActiveRows +
     '<details style="margin-top:12px"><summary class="muted" style="cursor:pointer">✅ خریدهای انجام‌شده (' + boughtItems.length + ')</summary>' +
       '<div style="margin-top:8px">' + shopBoughtRows + '</div></details>' +
@@ -1158,13 +1161,15 @@ function viewFinance() {
     '<div class="row" style="justify-content:flex-end"><span class="muted">واحد پول:</span><input value="' + cur + '" style="width:120px" data-act="finCur"></div>' +
   '</section>' +
   '<section class="card"><h2><span>💰 کل بودجه (' + cur + ')</span><span class="muted" style="font-size:12px">' + (fin.totalBudget ? 'تنظیم‌شده' : 'تعیین نشده') + '</span></h2>' +
-    '<div class="row"><input type="number" min="0" step="1000" class="grow" value="' + (fin.totalBudget || '') + '" placeholder="کل بودجه‌ی شما" data-act="finTotal"></div>' +
+    '<div class="row"><input type="number" min="0" step="1000" class="grow" value="' + (fin.totalBudget || '') + '" placeholder="کل بودجه‌ی شما" data-act="finTotal" data-words="w_finTotal"></div>' +
+    '<div id="w_finTotal" class="amtw">' + wordsOf(fin.totalBudget) + '</div>' +
     '<p class="muted" style="font-size:12px;margin:6px 0 0">جمع بودجه‌های لیست خرید با این عدد مقایسه می‌شود.</p></section>' +
   '<div class="two"><div style="display:grid;gap:16px;align-content:start">' +
     '<section class="card"><h2>ثبت تراکنش</h2>' +
       '<div class="row"><select id="fnType"><option value="expense">هزینه</option><option value="income">درآمد</option></select>' +
-      '<input type="number" id="fnAmt" min="0" step="1000" placeholder="مبلغ" class="grow">' +
+      '<input type="number" id="fnAmt" min="0" step="1000" placeholder="مبلغ" class="grow" data-words="w_fnAmt">' +
       '<select id="fnCat" class="grow">' + FIN_CATS.map(c => '<option>' + esc(c) + '</option>').join("") + '</select></div>' +
+      '<div id="w_fnAmt" class="amtw"></div>' +
       '<div class="row" style="margin-top:8px"><input type="date" id="fnDate" value="' + selected + '" class="grow">' +
       '<input id="fnNote" placeholder="توضیح (اختیاری)" class="grow"><button data-act="finAdd">ثبت</button></div>' +
     '</section>' +
@@ -1204,6 +1209,45 @@ function renderTop() {
   document.getElementById("gamebar").innerHTML =
     '<span>سطح ' + g.level + '</span><span class="xpbar"><div style="width:' + g.into + '%"></div></span><span>' + g.xp + ' امتیاز</span><span>🔥 ' + g.streak + '</span>';
 }
+
+const FA_ONES = ["","یک","دو","سه","چهار","پنج","شش","هفت","هشت","نه"];
+const FA_TEENS = ["ده","یازده","دوازده","سیزده","چهارده","پانزده","شانزده","هفده","هجده","نوزده"];
+const FA_TENS = ["","ده","بیست","سی","چهل","پنجاه","شصت","هفتاد","هشتاد","نود"];
+const FA_HUNDREDS = ["","صد","دویست","سیصد","چهارصد","پانصد","ششصد","هفتصد","هشتصد","نهصد"];
+function faUnder1000(n) {
+  const parts = [];
+  const h = Math.floor(n / 100), r = n % 100;
+  if (h) parts.push(FA_HUNDREDS[h]);
+  if (r >= 10 && r < 20) parts.push(FA_TEENS[r - 10]);
+  else { const t = Math.floor(r / 10), o = r % 10; if (t) parts.push(FA_TENS[t]); if (o) parts.push(FA_ONES[o]); }
+  return parts.join(" و ");
+}
+function persianWords(num) {
+  let n = Math.floor(Math.abs(num));
+  if (!n) return "صفر";
+  const scales = ["", "هزار", "میلیون", "میلیارد", "تریلیون"];
+  const parts = []; let i = 0;
+  while (n > 0) {
+    const chunk = n % 1000;
+    if (chunk) {
+      const words = (chunk === 1 && i === 1) ? "" : faUnder1000(chunk);
+      parts.unshift([words, scales[i]].filter(Boolean).join(" "));
+    }
+    n = Math.floor(n / 1000); i++;
+  }
+  return parts.join(" و ");
+}
+function wordsOf(v) {
+  const n = Number(v) || 0;
+  return n > 0 ? persianWords(n) + " " + state.finance.currency : "";
+}
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t && t.dataset && t.dataset.words) {
+    const out = document.getElementById(t.dataset.words);
+    if (out) out.textContent = wordsOf(t.value);
+  }
+});
 
 function renderView() {
   renderTop();
