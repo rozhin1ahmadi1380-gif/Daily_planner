@@ -402,13 +402,16 @@ function finMonthNow() { return finMonth || jKey(todayYmd()); }
 // finance months are Jalali "YYYY-MM" keys (what the screen shows). Older data used Gregorian keys (monthVer 1);
 // convert them once to the Jalali month of the 1st of that Gregorian month, which is the label the user saw.
 function jKey(ymdStr) { const j = toJalali(ymdStr); return j.y + "-" + pad(j.m); }
-function finLegacy(f) { return !f || f.monthVer !== 2; }
+// monthVer 2: totals/month keys are Jalali. monthVer 3: shopping items take the Jalali month of their own date.
+function finVer(f) { return (f && f.monthVer) || 1; }
+function finLegacy(f) { return finVer(f) < 2; }
 function finShopping(f) {
   const arr = Array.isArray((f || {}).shopping) ? f.shopping : [];
-  const legacy = finLegacy(f);
+  const ver = finVer(f);
   return arr.map(x => {
     let month;
-    if (legacy) month = x.month ? jKey(x.month + "-01") : (x.date ? jKey(x.date) : jKey(todayYmd()));
+    if (ver < 3 && x.date) month = jKey(x.date);
+    else if (ver < 2 && x.month) month = jKey(x.month + "-01");
     else month = x.month || (x.date ? jKey(x.date) : jKey(todayYmd()));
     return Object.assign({}, x, { month: month });
   });
@@ -434,7 +437,7 @@ function normalize(s) {
            shiftRows: Array.isArray(s.shiftRows) ? s.shiftRows : [],
            shiftNotes: s.shiftNotes || {},
            dayMarks: s.dayMarks || {},
-           finance: { entries: Array.isArray((s.finance||{}).entries) ? s.finance.entries : [], currency: (s.finance||{}).currency || "تومان", budgets: (s.finance||{}).budgets || {}, shopping: finShopping(s.finance), totalBudget: Number((s.finance||{}).totalBudget) || 0, totalBudgets: finTotals(s.finance), monthVer: 2 },
+           finance: { entries: Array.isArray((s.finance||{}).entries) ? s.finance.entries : [], currency: (s.finance||{}).currency || "تومان", budgets: (s.finance||{}).budgets || {}, shopping: finShopping(s.finance), totalBudget: Number((s.finance||{}).totalBudget) || 0, totalBudgets: finTotals(s.finance), monthVer: 3 },
            settings: Object.assign(d.settings, s.settings || {}) };
 }
 function load() { try { return normalize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return defaults(); } }
