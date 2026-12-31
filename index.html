@@ -247,7 +247,7 @@ button.on{background:linear-gradient(135deg,rgba(139,92,246,.8),rgba(236,72,153,
     </div>
     <div class="row">
       <div class="grow"><label>ساعت (اختیاری)</label><input type="time" id="mTime"></div>
-      <div class="grow"><label>مدت (دقیقه)</label><input type="text" inputmode="numeric" id="mDur" value="30"></div>
+      <div class="grow"><label>مدت (ساعت و دقیقه)</label><div class="row" style="gap:6px;margin:0"><input type="text" inputmode="numeric" id="mDurH" placeholder="ساعت" value="0" style="flex:1"><input type="text" inputmode="numeric" id="mDurM" placeholder="دقیقه" value="30" style="flex:1"></div></div>
     </div>
     <div class="row">
       <div class="grow"><label>اولویت</label>
@@ -1464,7 +1464,9 @@ function openModal(t, presetDate, presetProject) {
   document.getElementById("mKind").value = t ? t.kind : "once";
   document.getElementById("mDate").value = jStr(t ? t.date : (presetDate || selected));
   document.getElementById("mTime").value = t ? (t.time || "") : "";
-  document.getElementById("mDur").value = t ? durOf(t) : 30;
+  const dm = t ? durOf(t) : 30;
+  document.getElementById("mDurH").value = String(Math.floor(dm / 60));
+  document.getElementById("mDurM").value = String(dm % 60);
   document.getElementById("mPrio").value = t ? String(t.priority) : "2";
   document.getElementById("mRemind").value = String(t ? t.remind : S.defaultRemind);
   const sel = document.getElementById("mProject");
@@ -1483,12 +1485,16 @@ function saveModal() {
   if (!title) { alert("عنوان کار را بنویسید."); return; }
   const subs = document.getElementById("mSubs").value.split("\n").map(s => s.trim()).filter(Boolean);
   const existing = editId ? state.tasks.find(x => x.id === editId) : null;
+  // duration = hours + minutes, both optional; at least 5 minutes, default 30 if empty
+  let totalMin = Math.round(parseAmt(document.getElementById("mDurH").value) * 60 + parseAmt(document.getElementById("mDurM").value));
+  if (!(totalMin > 0)) totalMin = 30;
+  totalMin = Math.max(5, totalMin);
   const data = {
     title: title,
     kind: document.getElementById("mKind").value,
     date: jalaliToYmd(document.getElementById("mDate").value) || selected,
     time: document.getElementById("mTime").value || "",
-    duration: Math.max(5, Math.round(parseAmt(document.getElementById("mDur").value)) || 30),
+    duration: totalMin,
     priority: parseInt(document.getElementById("mPrio").value, 10),
     remind: parseInt(document.getElementById("mRemind").value, 10),
     projectId: document.getElementById("mProject").value || null,
