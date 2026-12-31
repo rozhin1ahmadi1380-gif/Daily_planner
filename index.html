@@ -89,6 +89,11 @@ main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px}
 .shop-meta .tag{margin:0;font-size:10px;padding:0 6px}
 .amtw{font-size:12px;color:#5b21b6;font-weight:700;margin:4px 2px 8px;min-height:0}
 .amtw:empty{display:none}
+.task.fin-row{padding:4px 7px;margin-bottom:3px;border-radius:10px;gap:6px;align-items:center}
+.task.fin-row .ttl{font-size:13px;line-height:1.3}
+.task.fin-row .meta{font-size:11px}
+.task.fin-row b{font-size:13px;white-space:nowrap}
+.task.fin-row button.sm{padding:1px 7px;font-size:11px;min-height:0;line-height:1.2}
 .acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .subs{margin-top:4px}
 .subs label{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--muted);cursor:pointer}
@@ -1091,7 +1096,7 @@ function viewFinance() {
   }).join("") : '<p class="empty">هزینه‌ای در این ماه ثبت نشده.</p>';
 
   const list = entries.length ? entries.map(e =>
-    '<div class="task" style="align-items:center"><div class="info"><div class="ttl">' + esc(e.category) + (e.note ? ' <span class="muted">· ' + esc(e.note) + '</span>' : '') +
+    '<div class="task fin-row" style="align-items:center"><div class="info"><div class="ttl">' + esc(e.category) + (e.note ? ' <span class="muted">· ' + esc(e.note) + '</span>' : '') +
     '</div><div class="meta">' + jFull(e.date) + '</div></div>' +
     '<b style="color:' + (e.type === "income" ? "var(--ok)" : "var(--bad)") + '">' + (e.type === "income" ? "+" : "−") + fmtMoney(e.amount) + '</b>' +
     '<button class="danger sm" data-act="finDel" data-id="' + e.id + '">×</button></div>').join("")
