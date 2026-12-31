@@ -74,6 +74,13 @@ main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px}
 .tag{display:inline-block;font-size:11px;padding:0 8px;border-radius:20px;margin-left:4px;background:#ede9fe;color:var(--purple);font-weight:600}
 .tag.bad{background:#ffe4e6;color:var(--bad)}
 .tag.warn{background:#fef3c7;color:#b45309}
+.shop-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:12px;margin-bottom:5px;background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.5);flex-wrap:nowrap}
+.shop-row .stt{flex:1 1 auto;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-row .sub{font-size:12px;color:var(--muted);white-space:nowrap}
+.shop-row input[type=number]{width:90px;padding:5px 8px;font-size:13px;margin:0;flex:0 0 auto}
+.shop-row button{padding:5px 10px;font-size:12px;white-space:nowrap;flex:0 0 auto;margin:0}
+.shop-row .tag{margin:0;white-space:nowrap;flex:0 0 auto}
+.shop-row.bought{opacity:.75}
 .acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .subs{margin-top:4px}
 .subs label{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--muted);cursor:pointer}
@@ -1089,33 +1096,42 @@ function viewFinance() {
     : '<p class="empty">در این ماه تراکنشی نیست.</p>';
 
   const shop = Array.isArray(fin.shopping) ? fin.shopping : (fin.shopping = []);
-  const shopNeed = shop.filter(x => !x.done).reduce((a, x) => a + (+x.budget || 0), 0);
-  const shopDone = shop.filter(x => x.done).reduce((a, x) => a + (+x.budget || 0), 0);
-  const shopAll = shopNeed + shopDone;
-  const shopRows = shop.length ? shop.map(x =>
-    '<div class="task' + (x.done ? ' done' : '') + '" style="align-items:center">' +
-    '<input type="checkbox" ' + (x.done ? 'checked' : '') + ' data-act="shopToggle" data-id="' + x.id + '" style="width:18px;height:18px;cursor:pointer">' +
-    '<div class="info"><div class="ttl" style="' + (x.done ? 'text-decoration:line-through;opacity:.6' : '') + '">' + esc(x.title) +
-      (x.category ? ' <span class="tag">' + esc(x.category) + '</span>' : '') + '</div>' +
-      '<div class="meta">بودجه مورد نیاز: <b>' + fmtMoney(+x.budget || 0) + '</b> ' + cur + '</div></div>' +
-    '<input type="number" min="0" step="1000" value="' + (x.budget || '') + '" placeholder="بودجه" style="width:105px" data-act="shopBudget" data-id="' + x.id + '">' +
-    (!x.done && (+x.budget || 0) > 0 ? '<button class="ghost sm" data-act="shopBuy" data-id="' + x.id + '" title="ثبت به عنوان هزینه">ثبت هزینه</button>' : '') +
-    '<button class="danger sm" data-act="shopDel" data-id="' + x.id + '">×</button></div>'
-  ).join("") : '<p class="empty">هنوز موردی در لیست خرید ثبت نشده.</p>';
-
-  const shopSection = '<section class="card"><h2><span>🛒 لیست خرید و بودجه مورد نیاز</span><span class="muted" style="font-size:12px">' + shop.length + ' مورد</span></h2>' +
+  const activeItems = shop.filter(x => !x.done);
+  const boughtItems = shop.filter(x => x.done);
+  const shopNeed = activeItems.reduce((a, x) => a + (+x.budget || 0), 0);
+  const shopDone = boughtItems.reduce((a, x) => a + (+x.paidAmount || +x.budget || 0), 0);
+  const shopActiveRows = activeItems.length ? activeItems.map(x =>
+    '<div class="shop-row">' +
+      '<span class="stt" title="' + esc(x.title) + '">' + esc(x.title) + '</span>' +
+      (x.category ? '<span class="tag">' + esc(x.category) + '</span>' : '') +
+      '<input type="number" min="0" step="1000" value="' + (x.budget || '') + '" placeholder="بودجه" data-act="shopBudget" data-id="' + x.id + '">' +
+      ((+x.budget || 0) > 0 ? '<button class="ghost" data-act="shopBuy" data-id="' + x.id + '">ثبت هزینه</button>' : '') +
+      '<button class="danger" data-act="shopDel" data-id="' + x.id + '">×</button>' +
+    '</div>').join("")
+    : '<p class="empty">هنوز موردی در لیست خرید نیست.</p>';
+  const shopBoughtRows = boughtItems.length ? boughtItems.map(x =>
+    '<div class="shop-row bought">' +
+      '<span class="stt" style="text-decoration:line-through">' + esc(x.title) + '</span>' +
+      '<span class="sub">' + fmtMoney(+x.paidAmount || +x.budget || 0) + ' ' + cur + (x.paidOn ? ' · ' + jFull(x.paidOn) : '') + '</span>' +
+      '<button class="ghost" data-act="shopToggle" data-id="' + x.id + '">برگردان</button>' +
+      '<button class="danger" data-act="shopDel" data-id="' + x.id + '">×</button>' +
+    '</div>').join("")
+    : '<p class="empty">هنوز خریدی ثبت‌شده به‌عنوان هزینه نیست.</p>';
+  const shopSection = '<section class="card"><h2><span>🛒 لیست خرید و بودجه مورد نیاز</span><span class="muted" style="font-size:12px">' + activeItems.length + ' مورد باز</span></h2>' +
     '<div class="stats" style="margin-bottom:10px">' +
-      '<div><b>' + fmtMoney(shopNeed) + '</b><span>بودجه باقی‌مانده ' + cur + '</span></div>' +
+      '<div><b>' + fmtMoney(shopNeed) + '</b><span>بودجه مورد نیاز ' + cur + '</span></div>' +
       '<div><b>' + fmtMoney(shopDone) + '</b><span>خریداری‌شده ' + cur + '</span></div>' +
-      '<div><b>' + fmtMoney(shopAll) + '</b><span>جمع کل لیست ' + cur + '</span></div>' +
+      '<div><b>' + activeItems.length + '</b><span>موارد باقی‌مانده</span></div>' +
     '</div>' +
-    '<div class="row">' +
-      '<input id="shTitle" placeholder="نام خرید (مثلاً کتاب، لباس، خرید خانه…)" class="grow">' +
-      '<input type="number" id="shBudget" min="0" step="1000" placeholder="بودجه مورد نیاز" style="width:140px">' +
+    '<div class="row" style="margin-bottom:10px">' +
+      '<input id="shTitle" placeholder="نام خرید" class="grow" style="min-width:160px">' +
+      '<input type="number" id="shBudget" min="0" step="1000" placeholder="بودجه" style="width:120px">' +
       '<select id="shCat">' + FIN_CATS.map(c => '<option>' + esc(c) + '</option>').join("") + '</select>' +
       '<button data-act="shopAdd">افزودن</button>' +
     '</div>' +
-    '<div style="margin-top:10px">' + shopRows + '</div>' +
+    shopActiveRows +
+    '<details style="margin-top:12px"><summary class="muted" style="cursor:pointer">✅ خریدهای انجام‌شده (' + boughtItems.length + ')</summary>' +
+      '<div style="margin-top:8px">' + shopBoughtRows + '</div></details>' +
   '</section>';
 
   return '' +
@@ -1138,11 +1154,10 @@ function viewFinance() {
     '</section>' +
     '<section class="card"><h2>تراکنش‌های این ماه</h2>' + list + '</section>' +
   '</div><div style="display:grid;gap:16px;align-content:start">' +
-    shopSection +
     '<section class="card"><h2>هزینه‌ها به تفکیک دسته</h2>' + catRows + '</section>' +
     '<section class="card"><h2>بودجه‌ی ماهانه</h2><p class="muted">اگر بودجه تعیین کنید، نوار هر دسته نسبت به آن نشان داده می‌شود.</p>' +
       '<div style="display:grid;gap:8px">' + budgetInputs + '</div></section>' +
-  '</div></div>';
+  '</div></div>' + shopSection;
 }
 
 function viewSettings() {
@@ -1431,21 +1446,25 @@ function handleAct(act, el) {
     }
     case "shopToggle": {
       const item = (state.finance.shopping || []).find(x => x.id === id);
-      if (item) { item.done = !item.done; save(); }
-      break;
+      if (!item) break;
+      if (item.done && item.entryId) {
+        state.finance.entries = state.finance.entries.filter(e => e.id !== item.entryId);
+      }
+      item.done = false; item.entryId = null; item.paidOn = null; item.paidAmount = null;
+      save(); break;
     }
     case "shopBudget": {
       break;
     }
     case "shopBuy": {
       const item = (state.finance.shopping || []).find(x => x.id === id);
-      if (!item) break;
+      if (!item || item.done) break;
       const amt = +item.budget || 0;
       if (amt <= 0) return alert("ابتدا بودجه این خرید را وارد کنید.");
-      state.finance.entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        type: "expense", amount: amt, category: item.category || FIN_CATS[0],
-        date: selected, note: "خرید: " + item.title });
-      item.done = true;
+      const eid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      state.finance.entries.push({ id: eid, type: "expense", amount: amt,
+        category: item.category || FIN_CATS[0], date: selected, note: "خرید: " + item.title });
+      item.done = true; item.entryId = eid; item.paidOn = selected; item.paidAmount = amt;
       save(); break;
     }
     case "shopDel":
