@@ -992,7 +992,7 @@ function viewToday() {
       '<div class="row" style="margin-top:8px"><select id="tSel" class="grow" data-act="tsel">' + timerOpts + '</select></div>' +
       '<p class="muted">هر جلسه ۲۵ دقیقه، بعد ۵ دقیقه استراحت. اگر صفحه بسته شود، تایمر متوقف می‌شود.</p>' +
     '</section>' +
-    '<section class="card"><h2><span>عقب‌افتاده‌ها</span><span class="tag bad">' + bl.length + '</span></h2>' +
+    '<section class="card cmp mini tiny"><h2><span>عقب‌افتاده‌ها</span><span class="tag bad">' + bl.length + '</span></h2>' +
       (bl.length ? bl.slice(0, 8).map(t => '<div class="task p' + t.priority + '"><div class="info"><div class="ttl">' + esc(t.title) +
         '</div><div class="meta">از ' + jFull(t.date) + '</div></div><div class="acts"><button class="sm" data-act="bring" data-id="' + t.id + '">به این روز</button></div></div>').join("")
         : '<p class="empty">عقب‌افتاده‌ای نداری. عالی!</p>') +
