@@ -1223,6 +1223,13 @@ function viewShifts() {
     '<text x="8" y="104" text-anchor="middle" font-size="11" fill="#6b21a8">18</text>' +
     '<text x="100" y="94" text-anchor="middle" font-size="22" font-weight="800" fill="#3b0764">' + Math.floor(busyMin / 60) + ' س ' + (busyMin % 60) + ' د</text>' +
     '<text x="100" y="116" text-anchor="middle" font-size="13" fill="#6b21a8">' + busyPct + '٪ از ۲۴ ساعت</text></svg>';
+  // what the time was spent on: every task of the day with its start time and length
+  const durText = mn => (Math.floor(mn / 60) ? Math.floor(mn / 60) + ' ساعت' : '') + (mn % 60 ? (Math.floor(mn / 60) ? ' و ' : '') + (mn % 60) + ' دقیقه' : '');
+  const spentList = planItems.length ? '<div style="margin-top:10px">' + planItems.map(x =>
+    '<div class="row" style="justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;margin-bottom:4px;border-radius:10px;background:rgba(255,255,255,.35);font-size:13px">' +
+    '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.t.title) + '</span>' +
+    '<span class="muted" style="white-space:nowrap">' + (x.time || "بدون ساعت") + '</span>' +
+    '<b style="white-space:nowrap">' + durText(durOf(x.t)) + '</b></div>').join("") + '</div>' : '';
   const timeCard = '<section class="card"><h2><span>⏱️ زمان صرف‌شده · ' + jFull(selected) + '</span></h2>' +
     dial +
     (() => {
@@ -1230,6 +1237,7 @@ function viewShifts() {
       const statBox = (lbl, mins, pct, col) => '<div style="flex:1;min-width:120px;border-radius:14px;padding:8px;text-align:center;background:' + col + '"><div style="font-size:12px;color:var(--muted)">' + lbl + '</div><b style="font-size:15px">' + Math.floor(mins / 60) + ' ساعت و ' + (mins % 60) + ' دقیقه</b><div style="font-size:12px">' + pct + '٪ از ۲۴ ساعت</div></div>';
       return '<div class="row" style="gap:8px;margin-top:8px">' + statBox('زمان صرف‌شده', busyMin, busyPct, 'rgba(139,92,246,.18)') + statBox('زمان باقی‌مانده', freeMin, freePct, 'rgba(20,184,166,.18)') + '</div>';
     })() +
+    '<p style="margin:10px 0 0;font-size:13px"><b>صرف‌شده برای:</b></p>' + (planItems.length ? spentList : '<p class="empty">برای این روز کاری ثبت نشده.</p>') +
     (timedDay.length ? '' : '<p class="empty">برای این روز بازه‌ی زمانی ثبت نشده.</p>') +
     (untimedCount ? '<p class="sg-sum">' + untimedCount + ' کار بدون ساعت هم در مجموع حساب شده‌اند، ولی روی دایره نیستند.</p>' : '') + '</section>';
   const addRow = '<div class="row" style="margin-bottom:8px"><input id="bkTitle" class="grow" placeholder="عنوان (مثلاً شیفت عصر)" style="min-width:120px">' +
