@@ -199,11 +199,15 @@ button.on{background:linear-gradient(135deg,rgba(139,92,246,.8),rgba(236,72,153,
 .sg-stack{width:100%;height:100%;display:flex;flex-direction:column}
 .sg-stack span{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;line-height:1}
 .sg-chip{display:inline-block;min-width:26px;text-align:center;padding:1px 7px;border-radius:8px;font-weight:800;font-size:12px}
-#cellModal{position:fixed;inset:0;background:rgba(88,28,135,.25);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;z-index:50}
-#cellModal.open{display:flex}
-#cellModal .box{background:rgba(255,255,255,.4);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:20px;width:100%;max-width:520px;margin-top:16px;box-shadow:0 20px 50px rgba(88,28,135,.25);border-top:5px solid var(--pink)}
-#cellModal label{display:block;font-size:12px;color:var(--purple);font-weight:600;margin:10px 0 4px}
-#cellModal input,#cellModal select,#cellModal textarea{width:100%}
+#cellModal,#dayModal{position:fixed;inset:0;background:rgba(88,28,135,.25);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;z-index:50}
+#cellModal.open,#dayModal.open{display:flex}
+#cellModal .box,#dayModal .box{background:rgba(255,255,255,.4);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:20px;width:100%;max-width:520px;margin-top:16px;box-shadow:0 20px 50px rgba(88,28,135,.25);border-top:5px solid var(--pink)}
+#cellModal label,#dayModal label{display:block;font-size:12px;color:var(--purple);font-weight:600;margin:10px 0 4px}
+#cellModal input,#cellModal select,#cellModal textarea,#dayModal textarea{width:100%}
+.sg-day{cursor:pointer}
+.sg-day span.hol{background:var(--bad);color:#fff;padding:0 4px;border-radius:8px}
+.sg-day em{display:block;font-style:normal;font-size:9px;line-height:1.2;white-space:nowrap}
+.sg-sum{font-size:12px;margin:4px 0 0;color:var(--muted)}
 .sg-cell.has-note{box-shadow:inset 0 0 0 2px var(--purple)}
 </style>
 </head>
@@ -284,6 +288,14 @@ button.on{background:linear-gradient(135deg,rgba(139,92,246,.8),rgba(236,72,153,
   <div id="cItems"></div>
   <div class="row" style="margin-top:6px"><input id="cNewItem" class="grow" placeholder="کار جدید بنویسید و Enter بزنید"><button class="sm" data-act="cAdd">افزودن</button></div>
   <div class="row" style="margin-top:12px"><button id="cSave" class="grow">ذخیره</button><button class="ghost" id="cCancel">انصراف</button></div>
+</div></div>
+<div id="dayModal"><div class="box">
+  <h2 id="dHead" style="margin:0 0 6px;color:var(--accent);font-size:16px">علامت‌گذاری روز</h2>
+  <div class="cc" style="margin-top:8px"><input type="checkbox" id="dHoliday"><span>🔴 روز تعطیل است</span></div>
+  <div class="cc" style="margin-top:6px"><input type="checkbox" id="dImportant"><span>⭐ روز مهم است</span></div>
+  <label>یادداشت</label>
+  <textarea id="dNote" rows="3" placeholder="مثلاً: تولد مادر، امتحان، تعطیلی رسمی..."></textarea>
+  <div class="row" style="margin-top:12px"><button id="dSave" class="grow">ذخیره</button><button class="ghost" id="dCancel">انصراف</button></div>
 </div></div>
 <input type="file" id="importFile" accept="application/json" class="hidden">
 
@@ -375,6 +387,7 @@ function normalize(s) {
            shiftCycle: Array.isArray(s.shiftCycle) ? s.shiftCycle : [],
            shiftRows: Array.isArray(s.shiftRows) ? s.shiftRows : [],
            shiftNotes: s.shiftNotes || {},
+           dayMarks: s.dayMarks || {},
            finance: { entries: Array.isArray((s.finance||{}).entries) ? s.finance.entries : [], currency: (s.finance||{}).currency || "تومان", budgets: (s.finance||{}).budgets || {}, shopping: finShopping(s.finance), totalBudget: Number((s.finance||{}).totalBudget) || 0, totalBudgets: finTotals(s.finance) },
            settings: Object.assign(d.settings, s.settings || {}) };
 }
@@ -683,6 +696,38 @@ function saveCell() {
     save();
   }
   closeCell(); renderView();
+}
+
+// ---- day marks: holiday / important day / note (set by tapping a day in the shift grid) ----
+let dayCtx = null;
+function dayMark(d) { return (state.dayMarks || {})[d] || null; }
+function dayMarkText(m) {
+  if (!m) return "";
+  const parts = [];
+  if (m.holiday) parts.push("روز تعطیل");
+  if (m.important) parts.push("روز مهم");
+  if (m.note) parts.push(m.note);
+  return parts.join(" · ");
+}
+function openDayMark(d) {
+  dayCtx = d;
+  const m = dayMark(d) || {};
+  document.getElementById("dHead").textContent = "علامت‌گذاری · " + FA_WEEK[parseYmd(d).getDay()] + " " + jFull(d);
+  document.getElementById("dHoliday").checked = !!m.holiday;
+  document.getElementById("dImportant").checked = !!m.important;
+  document.getElementById("dNote").value = m.note || "";
+  document.getElementById("dayModal").classList.add("open");
+}
+function closeDayMark() { document.getElementById("dayModal").classList.remove("open"); dayCtx = null; }
+function saveDayMark() {
+  if (!dayCtx) return;
+  state.dayMarks = state.dayMarks || {};
+  const hol = document.getElementById("dHoliday").checked;
+  const imp = document.getElementById("dImportant").checked;
+  const note = document.getElementById("dNote").value.trim();
+  if (hol || imp || note) state.dayMarks[dayCtx] = { holiday: hol, important: imp, note: note };
+  else delete state.dayMarks[dayCtx];
+  save(); closeDayMark(); renderView();
 }
 
 // ================= garden: daily tree + yearly scene =================
@@ -1113,7 +1158,10 @@ function viewShifts() {
   const today = todayYmd();
   const head = '<div class="sg-row sg-head"><div class="sg-name muted">خط / واحد</div>' + days.map(d => {
     const wd = parseYmd(d).getDay();
-    return '<div class="sg-day' + (wd === 5 ? " fri" : "") + '"><span' + (d === today ? ' class="now"' : "") + '>' + toJalali(d).d + '</span><small>' + FA_WEEK_SHORT[wd] + '</small></div>';
+    const mk = dayMark(d);
+    const cls = (d === today ? ' class="now"' : (mk && mk.holiday ? ' class="hol"' : ""));
+    const marks = mk ? '<em>' + (mk.important ? "⭐" : "") + (mk.note ? "📝" : "") + '</em>' : "";
+    return '<div class="sg-day' + (wd === 5 ? " fri" : "") + '" data-act="dayMark" data-d="' + d + '" title="' + esc(dayMarkText(mk) || "علامت‌گذاری روز") + '"><span' + cls + '>' + toJalali(d).d + '</span><small>' + FA_WEEK_SHORT[wd] + '</small>' + marks + '</div>';
   }).join("") + '</div>';
   const lines = [{ id: "me", name: "شیفت من", shifts: state.shifts, me: true }]
     .concat(state.shiftRows.map(r => ({ id: r.id, name: r.name, shifts: r.shifts || {}, me: false })));
@@ -1154,6 +1202,8 @@ function viewShifts() {
 
   h += '<details class="fold plan-fold"' + (planOpen ? ' open' : '') + '><summary>🗓️ برنامه‌ریزی روز ' + jFull(selected) + '</summary>' +
     '<div class="row" style="margin-bottom:8px"><label class="muted">روز</label><input type="text" class="jdate" value="' + jStr(selected) + '" data-act="planDay"></div>' +
+    '<div class="row" style="margin-bottom:8px"><button class="ghost sm" data-act="dayMark" data-d="' + selected + '">🏷️ تعطیل / مهم / یادداشت</button></div>' +
+    (dayMarkText(dayMark(selected)) ? '<p class="sg-sum">' + esc(dayMarkText(dayMark(selected))) + '</p>' : "") +
     timeBar + planRows +
     '<div class="row" style="margin-top:8px"><button data-act="newtask">کار یا تکرار جدید</button></div></details>';
 
@@ -1575,6 +1625,7 @@ function handleAct(act, el) {
     }
     case "rClear": state.shiftCycle = []; save(); break;
     case "cell": return openCell(el.dataset.row, el.dataset.d);
+    case "dayMark": return openDayMark(el.dataset.d);
     case "addRow": {
       const nm = (document.getElementById("rowName").value || "").trim();
       if (!nm) return alert("نام خط را بنویسید.");
@@ -1857,7 +1908,10 @@ document.getElementById("mCancel").onclick = closeModal;
 document.getElementById("modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
 document.getElementById("cSave").onclick = saveCell;
 document.getElementById("cCancel").onclick = closeCell;
+document.getElementById("dSave").onclick = saveDayMark;
+document.getElementById("dCancel").onclick = closeDayMark;
 document.getElementById("cellModal").addEventListener("click", e => { if (e.target.id === "cellModal") closeCell(); });
+document.getElementById("dayModal").addEventListener("click", e => { if (e.target.id === "dayModal") closeDayMark(); });
 
 document.getElementById("importFile").addEventListener("change", e => {
   const f = e.target.files && e.target.files[0];
