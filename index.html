@@ -570,7 +570,7 @@ function shiftBannerHtml(d) {
   const perm = ("Notification" in window && Notification.permission === "default") ? '<button class="ghost sm" data-act="askNotif" style="margin-top:6px">فعال‌سازی اعلان مرورگر</button>' : '';
   return '<section class="card c-sun"><h2><span>شیفت: ' + (label ? esc(label) : "ثبت نشده") + '</span>' + shiftSelect(d) + '</h2>' + list + warn + perm + '</section>';
 }
-function cycleLabel(v) { return v === "off" ? "استراحت" : (presetById(v) ? presetById(v).name : "؟"); }
+function cycleLabel(v) { const cs = codeShiftOf(v); return v === "off" ? "استراحت" : cs ? cs.code + " · " + cs.name : (presetById(v) ? presetById(v).name : "؟"); }
 
 // ---- checklist items per day (stored as array of {id,text,done}) ----
 function itemsOf(rowId, d) {
@@ -658,7 +658,7 @@ function openCell(rowId, d) {
   document.getElementById("cHead").textContent = (r ? r.name : "") + " · " + FA_WEEK[parseYmd(d).getDay()] + " " + jFull(d);
   const cur = map[d] || "";
   document.getElementById("cShift").innerHTML = '<option value="">بدون شیفت</option><option value="off"' + (cur === "off" ? " selected" : "") + '>روز استراحت</option>' +
-    state.shiftPresets.map(p => '<option value="' + p.id + '"' + (cur === p.id ? " selected" : "") + '>' + esc(p.name) + ' ' + p.start + '–' + p.end + '</option>').join("");
+    state.shiftPresets.map(p => '<option value="' + p.id + '"' + (cur === p.id ? " selected" : "") + '>' + esc(p.name) + ' ' + p.start + '–' + p.end + '</option>').join("") + '<optgroup label="شیفت‌های کدی">' + CODE_SHIFTS.map(c => '<option value="code:' + c.code + '"' + (cur === 'code:' + c.code ? " selected" : "") + '>' + c.code + ' · ' + c.name + '</option>').join("") + '</optgroup>';
   document.getElementById("cNewItem").value = "";
   renderCellItems();
   document.getElementById("cellModal").classList.add("open");
@@ -1042,9 +1042,21 @@ const SHIFT_COLORS = { yellow:["#facc15","#1c1917"], black:["#1f2937","#ffffff"]
 const SHIFT_COLOR_NAMES = { yellow:"زرد", black:"مشکی", grey:"خاکستری", blue:"آبی", green:"سبز", pink:"صورتی" };
 const presetCode = p => p.code || p.name.charAt(0);
 const presetColor = p => SHIFT_COLORS[p.color] ? p.color : "yellow";
+const CODE_SHIFTS = [
+  { code: "M", name: "صبح", color: "yellow" },
+  { code: "E", name: "عصر", color: "blue" },
+  { code: "N", name: "شب", color: "black" },
+  { code: "MN", name: "صبح + شب", color: "green" },
+  { code: "ME", name: "صبح + عصر", color: "pink" }
+];
+const codeShiftOf = v => (typeof v === "string" && v.indexOf("code:") === 0) ? (CODE_SHIFTS.find(c => c.code === v.slice(5)) || null) : null;
 function cellHtml(v, rowId, d) {
   let st = "", txt = "";
   if (v === "off") { st = "background:transparent;color:var(--muted)"; txt = "—"; }
+  else if (codeShiftOf(v)) {
+    const cs = codeShiftOf(v), k = SHIFT_COLORS[cs.color];
+    st = "background:" + k[0] + ";color:" + k[1]; txt = esc(cs.code);
+  }
   else if (v && presetById(v)) {
     const p = presetById(v), c = SHIFT_COLORS[presetColor(p)];
     st = "background:" + c[0] + ";color:" + c[1]; txt = esc(presetCode(p));
