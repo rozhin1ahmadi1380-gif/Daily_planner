@@ -1447,7 +1447,7 @@ function viewFinance() {
     '</div>' +
     '<div class="row" style="justify-content:flex-end"><span class="muted">واحد پول:</span><input value="' + cur + '" style="width:120px" data-act="finCur"></div>' +
   '</section>' +
-  '<section class="card"><h2><span>💰 کل بودجه (' + cur + ')</span><span class="muted" style="font-size:12px">' + (totalB ? 'تنظیم‌شده' : 'تعیین نشده') + '</span></h2>' +
+  '<section class="card"><h2><span>💰 کل بودجه (' + cur + ')</span><span id="totBadge" class="muted" style="font-size:12px">' + (totalB ? 'تنظیم‌شده' : 'تعیین نشده') + '</span></h2>' +
     '<div class="row"><input type="text" inputmode="numeric" class="grow" value="' + (totalB ? fmtMoney(totalB) : '') + '" placeholder="کل بودجه‌ی شما" data-act="finTotal" data-words="w_finTotal" data-money="1"></div>' +
     '<div id="w_finTotal" class="amtw">' + wordsOf(totalB) + '</div>' +
     (totalSaved === m && totalB ? '<div id="totSaved" style="background:#dcfce7;color:#166534;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;margin:4px 0 8px">✅ کل بودجه‌ی ' + FA_MONTHS[jm.m - 1] + ' ' + jm.y + ' ذخیره شد: ' + fmtMoney(totalB) + ' ' + cur + '</div>' : '') +
@@ -1550,7 +1550,13 @@ function wordsOf(v) {
   return n > 0 ? persianWords(n) + " " + state.finance.currency : "";
 }
 document.addEventListener("input", e => {
-  if (e.target && e.target.dataset && e.target.dataset.act === "finTotal") { totalSaved = null; const ok = document.getElementById("totSaved"); if (ok) ok.remove(); }
+  if (e.target && e.target.dataset && e.target.dataset.act === "finTotal") {
+    // save while typing (iPhone Safari may not fire 'change' if the user taps elsewhere), update the badge without re-rendering
+    totalSaved = null; const ok = document.getElementById("totSaved"); if (ok) ok.remove();
+    const v = parseAmt(e.target.value);
+    state.finance.totalBudgets = state.finance.totalBudgets || {}; state.finance.totalBudgets[finMonthNow()] = v; save();
+    const bd = document.getElementById("totBadge"); if (bd) bd.textContent = v > 0 ? "تنظیم‌شده" : "تعیین نشده";
+  }
   const t = e.target;
   if (t && t.dataset && t.dataset.money) {
     const raw = t.value.replace(/[,٬،\s]/g, "");
