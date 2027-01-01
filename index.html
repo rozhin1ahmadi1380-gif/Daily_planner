@@ -1413,7 +1413,8 @@ function viewFinance() {
   const askBox = askItem ? '<div style="background:var(--card2,#f1f5f9);border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:8px 10px;margin-bottom:10px;font-size:13px">' +
     '<div style="margin-bottom:6px">✅ هزینه «' + esc(askItem.title) + '» ثبت شد. این خرید از لیست حذف شود؟</div>' +
     '<div class="row"><button class="danger sm" data-act="shopRemove" data-id="' + askItem.id + '">بله، از لیست حذف شود</button>' +
-    '<button class="ghost sm" data-act="shopKeep" data-id="' + askItem.id + '">خیر، در انجام‌شده‌ها بماند</button></div></div>' : '';
+    '<button class="ghost sm" data-act="shopKeep" data-id="' + askItem.id + '">خیر، در انجام‌شده‌ها بماند</button>' +
+    '<button class="ghost sm" data-act="shopCancel" data-id="' + askItem.id + '">انصراف (برگشت به لیست)</button></div></div>' : '';
   if (shopAsk && !askItem) shopAsk = null;
   const shopSection = '<section class="card"><h2><span>🛒 لیست خرید · ' + FA_MONTHS[jm.m - 1] + ' ' + jm.y + '</span><span class="muted" style="font-size:12px">' + activeItems.length + ' مورد باز</span></h2>' +
     '<div class="stats" style="margin-bottom:10px">' +
@@ -1864,6 +1865,16 @@ function handleAct(act, el) {
       shopAsk = null;
       state.finance.shopping = (state.finance.shopping || []).filter(x => x.id !== id);
       save(); break;
+    case "shopCancel": {
+      // انصراف: the purchase is undone (expense removed) and the item goes back to the active list
+      const item = (state.finance.shopping || []).find(x => x.id === id);
+      shopAsk = null;
+      if (item && item.done) {
+        if (item.entryId) state.finance.entries = state.finance.entries.filter(e => e.id !== item.entryId);
+        item.done = false; item.entryId = null; item.paidOn = null; item.paidAmount = null; item.paidTime = null;
+      }
+      save(); break;
+    }
     case "shopKeep":
       shopAsk = null; shopDoneOpen = true;
       save(); break;
