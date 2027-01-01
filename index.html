@@ -1409,13 +1409,19 @@ function viewFinance() {
     : overBy > 0
       ? '<div style="background:#ffe4e6;color:#be123c;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;margin-bottom:10px">⚠️ بیشتر از بودجه: ' + fmtMoney(overBy) + ' ' + cur + ' (جمع لیست ' + fmtMoney(listSum) + ' از کل بودجه ' + fmtMoney(totalB) + ')</div>'
       : '<p class="muted" style="font-size:12px;margin:0 0 10px">باقی‌مانده از بودجه: <b>' + fmtMoney(totalB - listSum) + '</b> ' + cur + '</p>';
+  const askItem = shopAsk ? shop.find(x => x.id === shopAsk && x.done) : null;
+  const askBox = askItem ? '<div style="background:var(--card2,#f1f5f9);border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:8px 10px;margin-bottom:10px;font-size:13px">' +
+    '<div style="margin-bottom:6px">✅ هزینه «' + esc(askItem.title) + '» ثبت شد. این خرید از لیست حذف شود؟</div>' +
+    '<div class="row"><button class="danger sm" data-act="shopRemove" data-id="' + askItem.id + '">بله، از لیست حذف شود</button>' +
+    '<button class="ghost sm" data-act="shopKeep" data-id="' + askItem.id + '">خیر، در انجام‌شده‌ها بماند</button></div></div>' : '';
+  if (shopAsk && !askItem) shopAsk = null;
   const shopSection = '<section class="card"><h2><span>🛒 لیست خرید · ' + FA_MONTHS[jm.m - 1] + ' ' + jm.y + '</span><span class="muted" style="font-size:12px">' + activeItems.length + ' مورد باز</span></h2>' +
     '<div class="stats" style="margin-bottom:10px">' +
       '<div><b>' + fmtMoney(shopNeed) + '</b><span>بودجه مورد نیاز ' + cur + '</span></div>' +
       '<div><b>' + fmtMoney(shopDone) + '</b><span>خریداری‌شده ' + cur + '</span></div>' +
       '<div><b>' + activeItems.length + '</b><span>موارد باقی‌مانده</span></div>' +
     '</div>' +
-    banner +
+    banner + askBox +
     '<div class="row" style="margin-bottom:10px">' +
       '<input id="shTitle" placeholder="نام خرید" class="grow" style="min-width:160px">' +
       '<input type="text" id="shDate" class="jdate" value="' + jStr(shopFormDate()) + '" placeholder="۱۴۰۵/۰۴/۰۱" style="width:110px">' +
@@ -1426,7 +1432,7 @@ function viewFinance() {
     '</div>' +
     '<div id="w_shBudget" class="amtw"></div>' +
     shopActiveRows +
-    '<details style="margin-top:12px"><summary class="muted" style="cursor:pointer">✅ خریدهای انجام‌شده (' + boughtItems.length + ')</summary>' +
+    '<details class="shop-done"' + (shopDoneOpen ? ' open' : '') + ' style="margin-top:12px"><summary class="muted" style="cursor:pointer">✅ خریدهای انجام‌شده (' + boughtItems.length + ')</summary>' +
       '<div style="margin-top:8px">' + shopBoughtRows + '</div></details>' +
   '</section>';
 
@@ -1534,10 +1540,13 @@ document.addEventListener("input", e => {
 
 // remember whether the day-planner section is open across re-renders
 let planOpen = false;
+let shopAsk = null; // shopping: item id waiting for the keep/remove choice
+let shopDoneOpen = false; // shopping: done list open/closed
 let txOpen = false; // finance: transactions list open/closed, kept across re-renders
 document.addEventListener("toggle", e => {
   if (e.target && e.target.classList && e.target.classList.contains("plan-fold")) planOpen = e.target.open;
   if (e.target && e.target.classList && e.target.classList.contains("tx-fold")) txOpen = e.target.open;
+  if (e.target && e.target.classList && e.target.classList.contains("shop-done")) shopDoneOpen = e.target.open;
 }, true);
 function renderView() {
   renderTop();
@@ -1844,13 +1853,17 @@ function handleAct(act, el) {
         category: item.category || FIN_CATS[0], date: payDate, note: "خرید: " + item.title });
       item.done = true; item.entryId = eid; item.paidOn = payDate; item.paidAmount = amt;
       item.paidTime = new Date().toTimeString().slice(0, 5);
+      shopAsk = id;
       save();
-      if (confirm("✅ هزینه ثبت شد.\nآیا مایل به حذف این خرید از لیست هستید؟\n(«بله» = حذف از لیست، «خیر» = نگه‌داشتن در خریدهای انجام‌شده)")) {
-        state.finance.shopping = state.finance.shopping.filter(x => x.id !== id);
-        save();
-      }
       break;
     }
+    case "shopRemove":
+      shopAsk = null;
+      state.finance.shopping = (state.finance.shopping || []).filter(x => x.id !== id);
+      save(); break;
+    case "shopKeep":
+      shopAsk = null; shopDoneOpen = true;
+      save(); break;
     case "shopDel":
       if (confirm("این مورد از لیست خرید حذف شود؟")) {
         state.finance.shopping = (state.finance.shopping || []).filter(x => x.id !== id);
