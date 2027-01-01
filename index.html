@@ -1457,7 +1457,29 @@ function viewFinance() {
 '<section class="card fin-card fin-small"><details class="tx-fold"' + (txOpen ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700;font-size:13px">📋 تراکنش‌های این ماه (' + entries.length + ')</summary><div style="margin-top:6px">' + list + '</div></details></section>' +
   '</div><div style="display:grid;gap:16px;align-content:start">' +
     '<section class="card fin-card"><h2>هزینه‌ها به تفکیک دسته</h2>' + catRows + '</section>' +
-  '</div></div>';
+  '</div></div>' +
+  monthlyBuyHtml(m);
+}
+// monthly purchases chart: expenses per Jalali month for the 6 months ending at the viewed month
+function monthlyBuyHtml(m) {
+  const fin = state.finance;
+  const keys = []; for (let i = 5; i >= 0; i--) keys.push(addMonth(m, -i));
+  const sums = keys.map(k => (fin.entries || []).filter(e => e.type === "expense" && jKey(e.date) === k).reduce((a, e) => a + (+e.amount || 0), 0));
+  const max = Math.max(1, ...sums);
+  const bars = keys.map((k, i) => {
+    const mo = +k.slice(5, 7);
+    const hpx = Math.round(sums[i] / max * 110);
+    const isCur = k === m;
+    return '<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end">' +
+      '<div style="font-size:10px;color:#64748b;margin-bottom:3px;white-space:nowrap">' + (sums[i] ? fmtMoney(sums[i]) : '') + '</div>' +
+      '<div style="width:70%;height:' + (sums[i] ? Math.max(hpx, 4) : 0) + 'px;border-radius:8px 8px 0 0;background:' +
+        (isCur ? 'linear-gradient(180deg,#8b5cf6,#6366f1)' : 'linear-gradient(180deg,#a7f3d0,#34d399)') + '"></div>' +
+      '<div style="font-size:11px;margin-top:4px;font-weight:' + (isCur ? 700 : 400) + '">' + FA_MONTHS[mo - 1] + '</div></div>';
+  }).join("");
+  const none = sums.every(x => !x) ? '<p class="empty" style="margin:8px 0 0">در ۶ ماه اخیر هزینه‌ای ثبت نشده.</p>' : '';
+  return '<section class="card"><h2><span>📊 خرید ماهانه (۶ ماه اخیر)</span><span class="muted" style="font-size:12px">' + esc(fin.currency) + '</span></h2>' +
+    '<div style="display:flex;align-items:flex-end;gap:6px;height:150px">' + bars + '</div>' + none +
+    '<p class="muted" style="font-size:12px;margin:6px 0 0">جمع هزینه‌های هر ماه؛ ماه فعلی با رنگ بنفش.</p></section>';
 }
 
 function viewSettings() {
