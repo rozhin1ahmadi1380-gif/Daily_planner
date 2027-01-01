@@ -1449,6 +1449,7 @@ function viewFinance() {
   '<section class="card"><h2><span>💰 کل بودجه (' + cur + ')</span><span class="muted" style="font-size:12px">' + (totalB ? 'تنظیم‌شده' : 'تعیین نشده') + '</span></h2>' +
     '<div class="row"><input type="text" inputmode="numeric" class="grow" value="' + (totalB ? fmtMoney(totalB) : '') + '" placeholder="کل بودجه‌ی شما" data-act="finTotal" data-words="w_finTotal" data-money="1"></div>' +
     '<div id="w_finTotal" class="amtw">' + wordsOf(totalB) + '</div>' +
+    (totalSaved === m && totalB ? '<div id="totSaved" style="background:#dcfce7;color:#166534;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;margin:4px 0 8px">✅ کل بودجه‌ی ' + FA_MONTHS[jm.m - 1] + ' ' + jm.y + ' ذخیره شد: ' + fmtMoney(totalB) + ' ' + cur + '</div>' : '') +
     '<p class="muted" style="font-size:12px;margin:6px 0 0">جمع بودجه‌های لیست خرید با این عدد مقایسه می‌شود.</p></section>' +
   shopSection +
   '<div class="two"><div style="display:grid;gap:16px;align-content:start">' +
@@ -1526,6 +1527,7 @@ function wordsOf(v) {
   return n > 0 ? persianWords(n) + " " + state.finance.currency : "";
 }
 document.addEventListener("input", e => {
+  if (e.target && e.target.dataset && e.target.dataset.act === "finTotal") { totalSaved = null; const ok = document.getElementById("totSaved"); if (ok) ok.remove(); }
   const t = e.target;
   if (t && t.dataset && t.dataset.money) {
     const raw = t.value.replace(/[,٬،\s]/g, "");
@@ -1654,7 +1656,8 @@ function resetTimer() { stopTimer(); T.mode = "focus"; T.left = 25 * 60; paintTi
 
 // ================= actions =================
 function setSelected(d) { selected = d; renderView(); }
-function goTab(name) { tab = name; projectView = null; renderView(); }
+let totalSaved = null; // finance: shows a confirmation after the total budget is saved
+function goTab(name) { tab = name; projectView = null; totalSaved = null; renderView(); }
 
 function handleAct(act, el) {
   const id = el.dataset.id;
@@ -2031,7 +2034,7 @@ document.addEventListener("change", e => {
     if (!y) { alert("تاریخ را به شکل ۱۴۰۵/۰۴/۰۱ وارد کنید."); renderView(); return; }
     selected = y; renderView();
   } else if (el.dataset.act === "finTotal") {
-    state.finance.totalBudgets = state.finance.totalBudgets || {}; state.finance.totalBudgets[finMonthNow()] = parseAmt(el.value); save(); renderView();
+    state.finance.totalBudgets = state.finance.totalBudgets || {}; state.finance.totalBudgets[finMonthNow()] = parseAmt(el.value); totalSaved = parseAmt(el.value) > 0 ? finMonthNow() : null; save(); renderView();
   } else if (el.dataset.act === "shopDate" || el.dataset.act === "shopTime") {
     const item = (state.finance.shopping || []).find(x => x.id === el.dataset.id);
     if (item && el.dataset.act === "shopDate") {
